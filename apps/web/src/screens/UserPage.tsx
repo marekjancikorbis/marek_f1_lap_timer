@@ -44,6 +44,7 @@ export default function UserPage() {
   /** Routes you've driven: a post on one of them gets Compare, as in the Feed. */
   const [driven, setDriven] = useState<Set<string>>(new Set());
   const [tab, setTab] = useState<Tab>('posts');
+  const [shownPosts, setShownPosts] = useState(3);
   /** Your own laps by route, loaded when the Laps tab first opens. */
   const [laps, setLaps] = useState<{ route: Route; runs: Run[] }[] | null>(null);
   /** Everything loaded: the skeleton stays until then, so the page never fills in piece by piece. */
@@ -54,6 +55,7 @@ export default function UserPage() {
     setUser(undefined);
     setReady(false);
     setTab('posts');
+    setShownPosts(3);
     setLaps(null);
     (async () => {
       try {
@@ -162,7 +164,7 @@ export default function UserPage() {
     role !== 'driver' ? ROLE_LABEL[role].toLowerCase() : null,
     wins > 0 ? `${wins}× P1` : null,
   ].filter(Boolean);
-  const row = (pb: Post, rank?: number) => {
+  const row = (pb: Post, rank?: number, dated = false) => {
     const route = routes.get(pb.routeId);
     return (
       <Link key={pb.id} to={`/lap/${pb.id}`} style={{ gridTemplateColumns: '1fr auto' }}>
@@ -170,6 +172,7 @@ export default function UserPage() {
           <div className="sub ellipsis">
             {pb.routeName}
             {rank ? ` · P${rank}` : ''}
+            {dated && ` · ${formatDate(pb.createdAt?.toDate() ?? pb.startedAt)}`}
           </div>
           <div className="t t4" style={{ marginTop: 4, color: rank === 1 ? 'var(--s-p)' : undefined }}>{formatLap(pb.totalMs)}</div>
         </div>
@@ -244,19 +247,25 @@ export default function UserPage() {
             </p>
           )
         )}
+        {newest.length > 0 && (
+          <>
+            <div className="k" style={{ marginTop: 16 }}>Recent posts</div>
+            <div className="rows">{newest.slice(0, shownPosts).map((p) => row(p, undefined, true))}</div>
+            {newest.length > shownPosts && (
+              <button className="more" onClick={() => setShownPosts((n) => n + 10)}>
+                Show more
+                <I n="fwd" sm style={{ transform: 'rotate(90deg)' }} />
+              </button>
+            )}
+          </>
+        )}
         {best.length > 0 ? (
           <>
-            <div className="k" style={{ marginTop: 16 }}>Best times</div>
+            <div className="k" style={{ marginTop: 18 }}>Best times</div>
             <div className="rows">{best.map(({ pb, rank }) => row(pb, rank))}</div>
           </>
         ) : (
           <p className="sub" style={{ marginTop: 18 }}>{isMe ? 'Laps you post on public routes appear here.' : `${name} hasn\u2019t posted a lap yet.`}</p>
-        )}
-        {newest.length > best.length && (
-          <>
-            <div className="k" style={{ marginTop: 18 }}>Latest laps</div>
-            <div className="rows">{newest.slice(0, 10).map((p) => row(p))}</div>
-          </>
         )}
         {publicRoutes.length > 0 && (
           <>
