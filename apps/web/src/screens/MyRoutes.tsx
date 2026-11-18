@@ -142,7 +142,7 @@ export default function MyRoutes() {
                   <span className="t t3">{pbs.has(r.id) ? formatLap(pbs.get(r.id)) : '–'}</span>
                   {pbs.has(r.id) ? <span className="chip main tag">PB</span> : <span className="sub">No valid lap</span>}
                 </div>
-                <RouteGlyph route={r} strokeWidth={40} style={{ position: 'absolute', right: 20, top: 12, width: 110, height: 75 }} />
+                <RouteGlyph route={r} strokeWidth={40} style={{ position: 'absolute', right: 20, top: 'calc(50% - 37.5px)', width: 110, height: 75 }} />
                 <div className="sub" style={{ marginTop: 10 }}>
                   {laps} {laps === 1 ? 'lap' : 'laps'}
                 </div>
