@@ -561,7 +561,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 @media (prefers-reduced-motion: reduce) { .glass.xp-card, .xp-find { animation: none } }
 /* Nested corners: an element near its container's edge gets inner radius = outer radius - gap.
    Cards with buttons at the foot (.has-act) put them --in from the edges. */
-.has-act { --cr: 18px; --pad: 16px; --in: 6px; border-radius: var(--cr) !important; padding: var(--pad) var(--pad) var(--in) !important }
+.has-act { --cr: 18px; --pad: 16px; --in: 10px; border-radius: var(--cr) !important; padding: var(--pad) var(--pad) var(--in) !important }
 .has-act > .act { margin: 14px calc(var(--in) - var(--pad)) 0 !important; width: auto; display: flex; gap: var(--in) }
 .has-act > .act .solid { flex: 1; width: auto }
 .has-act > .act.solid, .has-act > .act .solid { border-radius: calc(var(--cr) - var(--in)) }
