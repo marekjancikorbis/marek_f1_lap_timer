@@ -57,7 +57,7 @@ export default function DriveLauncher() {
       </div>
       {lead ? (
         <div style={{ padding: '18px 16px 0' }}>
-          <div className="glass hot card" style={{ borderRadius: 28, padding: 20 }}>
+          <div className="glass hot card" style={{ borderRadius: 17, padding: 20 }}>
             <div className="between">
               <span className="k">{lead.id === home?.id ? 'Home course' : 'Last driven'}</span>
               <span className="k">{formatDistance(lead.lengthM)}</span>

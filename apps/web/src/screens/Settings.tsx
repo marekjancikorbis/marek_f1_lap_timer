@@ -106,7 +106,7 @@ export default function Settings() {
 
   const [theme, setTheme] = useTheme();
 
-  const card = { borderRadius: 24, padding: '16px 18px' } as const;
+  const card = { borderRadius: 14, padding: '16px 18px' } as const;
 
   const usePct = usage ? Math.max(usage.mapLoads / USAGE_CAP.mapLoads, usage.directions / USAGE_CAP.directions, usage.staticMaps / USAGE_CAP.staticMaps) * 100 : 0;
   const requestBox = (label: string, placeholder: string, primary: boolean) => (
@@ -147,7 +147,7 @@ export default function Settings() {
                 </label>
                 <button
                   className="solid sm"
-                  style={{ height: 44, borderRadius: 22 }}
+                  style={{ height: 44, borderRadius: 13 }}
                   disabled={savingName || !name.trim() || name.trim() === nameOf(profile)}
                   onClick={() => void saveName().then(() => setEditName(false))}
                 >
@@ -221,7 +221,7 @@ export default function Settings() {
           </div>
         </div>
 
-        <div className="glass lift rows" style={{ borderRadius: 24, padding: '4px 18px' }}>
+        <div className="glass lift rows" style={{ borderRadius: 14, padding: '4px 18px' }}>
           <div style={{ gridTemplateColumns: '1fr auto' }}>
             <span>
               Countdown

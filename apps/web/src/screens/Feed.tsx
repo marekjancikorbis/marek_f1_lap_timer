@@ -2,12 +2,12 @@ import { collection, limit, onSnapshot, orderBy, query, where } from 'firebase/f
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RouteGlyph } from '../components/RouteShape';
-import { Avatar, errorMessage, I, Spinner, useToast } from '../components/ui';
-import { dayKey, feedPage, followingIds, forget, getActivity, getRoute, getRoutes, routePosts, routeStats, unreadNotices, type FeedPage } from '../lib/data';
+import { Avatar, errorMessage, I, Spinner, useToast, WhoText } from '../components/ui';
+import { dayKey, feedPage, followingIds, forget, getActivity, getRoute, getRoutes, publicRoutes, routePosts, routeStats, searchUsers, unreadNotices, type FeedPage } from '../lib/data';
 import { db } from '../lib/firebase';
 import { formatDelta, formatLap } from '../lib/format';
 import { useMe } from '../lib/session';
-import type { Post, Route } from '../lib/types';
+import type { Post, Profile, Route } from '../lib/types';
 
 /**
  * Who has seen the Feed this session. The first time, it shows the phone's copy at once
@@ -139,6 +139,7 @@ export function Feed() {
     return { days: list, today, total: list.reduce((a, b) => a + b, 0), max: Math.max(1, ...list) };
   })();
 
+  const [q, setQ] = useState('');
   const [unread, setUnread] = useState(0);
   useEffect(() => {
     unreadNotices(profile.id).then(setUnread, () => undefined);
@@ -147,15 +148,27 @@ export function Feed() {
   return (
     <main className="ph sl docked">
       <div className="sb" />
+      <h1 className="visually-hidden">Purple Sector</h1>
       <div className="top-r">
-        <div>
-          <h1 className="wm">Purple Sector</h1>
-        </div>
+        <Link to={`/u/${profile.username}`} aria-label="Your profile" style={{ flex: 'none', display: 'grid' }}>
+          <Avatar name={profile.username} hue={profile.avatarHue} uid={profile.id} size={44} />
+        </Link>
+        <label className="glass field" style={{ height: 44, flex: 1, minWidth: 0, color: 'var(--ink-2)' }}>
+          <I n="search" size={18} />
+          <span className="visually-hidden">Search routes and drivers</span>
+          <input type="search" placeholder="Routes and drivers" value={q} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
+        </label>
         <Link to="/notifications" className={`glass ib${unread ? ' ndot' : ''}`} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}>
           <I n="bell" />
         </Link>
       </div>
-      <div className="bento">
+      {q.trim() && (
+        <div className="bento">
+          <HomeSearch q={q} />
+        </div>
+      )}
+      {/* Hidden, not unmounted, so the feed and its scroll loader survive a search. */}
+      <div className="bento" hidden={!!q.trim()}>
         {home ? (
           <div className="glass hot tl w2" style={{ padding: '18px 18px 16px' }}>
             <div className="between">
@@ -353,4 +366,48 @@ function usePullToRefresh(refresh: () => Promise<void> | void) {
       indicator.remove();
     };
   }, [refresh]);
+}
+
+/** Home's search: drivers by name or @handle, and public routes by name (the same as Explore's). */
+function HomeSearch({ q }: { q: string }) {
+  const toast = useToast();
+  const term = q.trim().toLowerCase();
+  const [drivers, setDrivers] = useState<Profile[] | null>(null);
+  const [routes, setRoutes] = useState<Route[] | null>(null);
+  useEffect(() => {
+    publicRoutes().then(setRoutes, (e) => toast(errorMessage(e), 'error'));
+  }, [toast]);
+  useEffect(() => {
+    setDrivers(null);
+    const t = window.setTimeout(() => searchUsers(term).then(setDrivers, (e) => toast(errorMessage(e), 'error')), 220);
+    return () => window.clearTimeout(t);
+  }, [term, toast]);
+  const found = routes?.filter((r) => r.name.toLowerCase().includes(term.replace(/^@/, ''))).slice(0, 20) ?? null;
+  return (
+    <div className="glass tl w2">
+      <div className="k">Routes</div>
+      {found === null ? <Spinner /> : found.length === 0 ? <p className="lbl" style={{ padding: '10px 0' }}>No route matches “{q.trim()}”.</p> : (
+        <div className="rows">
+          {found.map((r) => (
+            <Link key={r.id} to={`/r/${r.id}`}>
+              <span className="h2 ellipsis" style={{ flex: 1, minWidth: 0 }}>{r.name}</span>
+              <I n="fwd" style={{ color: 'var(--ink-2)' }} />
+            </Link>
+          ))}
+        </div>
+      )}
+      <div className="k" style={{ marginTop: 14 }}>Drivers</div>
+      {drivers === null ? <Spinner /> : drivers.length === 0 ? <p className="lbl" style={{ padding: '10px 0' }}>No driver&rsquo;s name or @username starts with “{q.trim().replace(/^@/, '')}”.</p> : (
+        <div className="rows">
+          {drivers.map((p) => (
+            <Link key={p.id} to={`/u/${p.username}`}>
+              <Avatar name={p.username} hue={p.avatarHue} uid={p.id} />
+              <WhoText p={p} />
+              <I n="fwd" style={{ color: 'var(--ink-2)' }} />
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

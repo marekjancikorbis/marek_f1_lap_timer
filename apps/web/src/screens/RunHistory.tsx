@@ -111,10 +111,10 @@ export default function RunHistory() {
         </button>
         {runs.length > 0 && (
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className="glass chip" style={{ height: 44, borderRadius: 22, padding: '0 16px' }} onClick={() => changeSort(sort === 'time' ? 'date' : 'time')} aria-label={`Sorted by ${sort === 'time' ? 'fastest' : 'newest'}. Change`}>
+            <button className="glass chip" style={{ height: 44, borderRadius: 13, padding: '0 16px' }} onClick={() => changeSort(sort === 'time' ? 'date' : 'time')} aria-label={`Sorted by ${sort === 'time' ? 'fastest' : 'newest'}. Change`}>
               {sort === 'time' ? 'Fastest' : 'Newest'}
             </button>
-            <button className="glass chip" style={{ height: 44, borderRadius: 22, padding: '0 16px' }} aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
+            <button className="glass chip" style={{ height: 44, borderRadius: 13, padding: '0 16px' }} aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
               {editing ? 'Done' : 'Select'}
             </button>
           </div>

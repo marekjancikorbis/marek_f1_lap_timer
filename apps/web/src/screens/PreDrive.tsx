@@ -204,7 +204,7 @@ export default function PreDrive() {
         onClick={() => setRef(key)}
         style={{
           padding: 14,
-          borderRadius: 20,
+          borderRadius: 12,
           textAlign: 'left',
           background: on ? 'color-mix(in srgb, var(--main) 28%, transparent)' : tint,
           boxShadow: on ? 'inset 0 0 0 2px var(--main-hi)' : 'none',
@@ -245,7 +245,7 @@ export default function PreDrive() {
           {tile('best', 'Ideal', idealMs, { enabled: options.mine.length > 1 })}
           {tile('', 'Clock only', null)}
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 10, padding: '4px 4px 4px 16px', borderRadius: 26, background: tint }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4, marginTop: 10, padding: '4px 4px 4px 16px', borderRadius: 16, background: tint }}>
           {route.startType === 'standing' ? (
             <>
               <span className="k" style={{ flex: 1 }}>Lights</span>

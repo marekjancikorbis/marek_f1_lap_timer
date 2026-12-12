@@ -230,7 +230,7 @@ export default function RouteBuilder() {
         <button className="glass ib" aria-label="Back" onClick={() => goBack(nav, '/routes')}>
           <I n="back" />
         </button>
-        <span className="glass chip ellipsis" style={{ height: 40, borderRadius: 20, minWidth: 0 }} aria-live="polite">
+        <span className="glass chip ellipsis" style={{ height: 40, borderRadius: 12, minWidth: 0 }} aria-live="polite">
           {waypoints.length === 0 ? 'Tap the map to add a gate' : waypoints.length === 1 ? 'Tap the next point' : snapping ? 'Snapping to roads…' : 'Tap to extend, undo to go back'}
         </span>
         <div style={{ display: 'flex', gap: 8 }}>

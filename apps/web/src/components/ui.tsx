@@ -132,9 +132,29 @@ export function TabBar() {
     { to: `/u/${profile.username}`, label: 'Profile', icon: 'user' },
   ];
   const path = useLocation().pathname;
+  // Icons only once the user scrolls down or touches the screen; full again on scrolling up or changing tab.
+  const [mini, setMini] = useState(false);
+  const dockRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    setMini(false);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (y < 8 || y < lastY - 4) setMini(false);
+      else if (y > lastY) setMini(true);
+      lastY = y;
+    };
+    const onDown = (e: PointerEvent) => !dockRef.current?.contains(e.target as Node) && setMini(true);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointerdown', onDown);
+    };
+  }, [path]);
   const lit = inTimes ? 3 : tabs.findIndex(({ to, end }) => (end ? path === to : path === to || path.startsWith(`${to}/`)));
   return (
-    <nav className="glass dock" aria-label="Main" style={{ '--i': lit } as CSSProperties}>
+    <nav ref={dockRef} className={`glass dock${mini ? ' mini' : ''}`} aria-label="Main" style={{ '--i': lit } as CSSProperties}>
       {/* The lit tab's pill slides from tab to tab (Drive has its own button, so none there). */}
       <span className={`dock-pill${lit < 0 || lit === 2 ? ' off' : ''}`} aria-hidden="true" />
       {tabs.map(({ to, label, icon, end }) => (
