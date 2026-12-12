@@ -389,8 +389,8 @@ function HomeSearch({ q }: { q: string }) {
       {found === null ? <Spinner /> : found.length === 0 ? <p className="lbl" style={{ padding: '10px 0' }}>No route matches “{q.trim()}”.</p> : (
         <div className="rows">
           {found.map((r) => (
-            <Link key={r.id} to={`/r/${r.id}`}>
-              <span className="h2 ellipsis" style={{ flex: 1, minWidth: 0 }}>{r.name}</span>
+            <Link key={r.id} to={`/r/${r.id}`} style={{ gridTemplateColumns: '1fr auto' }}>
+              <span className="h2 ellipsis" style={{ minWidth: 0 }}>{r.name}</span>
               <I n="fwd" style={{ color: 'var(--ink-2)' }} />
             </Link>
           ))}
