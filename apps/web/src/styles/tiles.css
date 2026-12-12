@@ -177,7 +177,7 @@ svg.i.sm { width: 18px; height: 18px }
   -webkit-user-select: none; user-select: none; touch-action: manipulation; transition: color var(--d-state) var(--ease-out), background-color var(--d-state) var(--ease-out) }
 .dock .tab { text-decoration: none }
 .dock .tab.on { color: var(--ink); background: var(--fill-2) }
-.dock .tab.go { width: 56px; height: 56px; align-self: center; justify-self: center; border-radius: 50%; background: var(--go); color: var(--on-go);
+.dock .tab.go { width: 56px; height: 56px; align-self: center; justify-self: center; border-radius: 13px; background: var(--go); color: var(--on-go);
   box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--go) 80%, transparent) }
 .dock .tab.go.on { box-shadow: 0 0 0 3px var(--ink) }
 .dock .tab svg { transition: transform .45s var(--spring) }
@@ -233,7 +233,7 @@ svg.i.sm { width: 18px; height: 18px }
 .ph.sl .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px }
 .ph.sl .tl { border-radius: 17px; padding: 16px; position: relative; min-width: 0; display: block }
 .ph.sl .w2 { grid-column: span 2 }
-.ph.sl .top-r { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 16px 10px 20px }
+.ph.sl .top-r { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 8px 20px 20px }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; align-items: end; height: 44px; margin-top: 12px }
 .week i { border-radius: 3px; background: var(--fill-2); min-height: 3px }
 .week i.now { background: var(--go) }
@@ -348,7 +348,7 @@ button.glass:where(:active) { transform: scale(.96) }
 
 /* Explore: the results sheet floats over the map; pulled up it runs from under the search to above the tab bar */
 .ph.explore[hidden] { display: none }
-.ph.explore .map .mapboxgl-ctrl-bottom-left, .ph.explore .map .mapboxgl-ctrl-bottom-right { bottom: auto; top: calc(var(--sbh) + 64px) }
+.ph.explore .map .mapboxgl-ctrl-bottom-left, .ph.explore .map .mapboxgl-ctrl-bottom-right { bottom: auto; top: calc(var(--sbh) + 118px) }
 /* Pull sheets slide (lib/pullSheet.ts): always full height, lowered by --shut when shut so only the top shows.
    Moving a laid-out layer is cheap; changing its height re-laid-out the sheet every frame. */
 /* The frame a pull sheet slides in: the mockup's sheet box. Shut, the sheet is lowered inside it, so it never
@@ -540,7 +540,23 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .dock .tab, .dock-pill { border-radius: 13px }
 .dock .tab { transition: font-size .25s var(--ease-out), gap .25s var(--ease-out), color var(--d-state) var(--ease-out) }
 .dock .tab.go { transition: width .35s var(--spring), height .35s var(--spring) }
-.dock.mini { height: 52px; max-width: 320px; bottom: calc(12px + var(--safe-b)) }
+.dock.mini { height: 52px; max-width: 240px; bottom: calc(12px + var(--safe-b)) }
 .dock.mini .tab { font-size: 0; gap: 0 }
-.dock.mini .tab.go { width: 42px; height: 42px }
+.dock.mini .tab.go { width: 42px; height: 42px; border-radius: 11px }
 @media (prefers-reduced-motion: reduce) { .dock, .dock .tab, .dock .tab.go { transition: none } }
+.solid.sec { background: var(--fill-2); color: var(--ink) }
+/* Explore, as in a maps app: floating search and chips over the map, a preview card, a full-screen search page */
+.xp-top { position: relative; z-index: 2; padding: 6px 16px 0; display: grid; gap: 10px }
+.ph .xp-bar { color: var(--ink-2); text-align: left; box-shadow: 0 6px 20px -8px rgba(0,0,0,.5) }
+.xp-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px; padding: 0 16px 4px }
+.xp-chips::-webkit-scrollbar { display: none }
+.xp-chips .chip { height: 36px; flex: none }
+.xp-chips .chip[aria-pressed="true"] { background: var(--ink); color: var(--night) }
+.glass.xp-card { position: absolute; left: 12px; right: 12px; max-width: 536px; margin: 0 auto; bottom: calc(98px + var(--safe-b)); z-index: 2; border-radius: 18px; padding: 14px 16px 16px;
+  animation: xp-up .32s var(--spring) both }
+@keyframes xp-up { from { transform: translateY(16px); opacity: 0 } }
+.xp-find { position: fixed; inset: 0; z-index: 40; background: var(--night); display: flex; flex-direction: column; animation: ph-fade .18s var(--ease-out) both }
+.xp-find-top { padding: 6px 16px 10px }
+.xp-find-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px calc(24px + var(--safe-b)) }
+.xp-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--fill); color: var(--ink-2) }
+@media (prefers-reduced-motion: reduce) { .glass.xp-card, .xp-find { animation: none } }

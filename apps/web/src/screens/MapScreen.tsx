@@ -1,11 +1,10 @@
 import { collection, getCountFromServer, query, where } from 'firebase/firestore';
 import type mapboxgl from 'mapbox-gl';
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { MapView } from '../components/MapView';
 import { RouteGlyph } from '../components/RouteShape';
 import { Avatar, errorMessage, I, Spinner, useToast, WhoText } from '../components/ui';
-import { usePullSheet } from '../lib/pullSheet';
 import { myRoutes, publicRoutes, routePosts, searchUsers, setPostCount } from '../lib/data';
 import { db } from '../lib/firebase';
 import { formatDistance, formatLap } from '../lib/format';
@@ -17,8 +16,8 @@ import type { Profile, Route } from '../lib/types';
 type Kind = 'official' | 'creator' | 'private';
 
 const KIND_COLOUR: Record<Kind, string> = { official: '#ffffff', creator: '#ffffff', private: '#ffffff' };
-type Filter = 'all' | Kind | 'drivers';
-const FILTER_LABEL: Record<Filter, string> = { all: 'All routes', official: 'Official', creator: 'Creators', private: 'Your routes', drivers: 'Drivers' };
+type Filter = 'all' | Kind;
+const FILTER_LABEL: Record<Filter, string> = { all: 'All routes', official: 'Official', creator: 'Creators', private: 'Your routes' };
 
 const kindOf = (r: Route): Kind => (!r.isPublic ? 'private' : r.official ? 'official' : 'creator');
 
@@ -36,11 +35,11 @@ function savedCamera(): { center: [number, number]; zoom: number } | null {
 }
 
 /**
- * Explore: the map of routes with one search for routes and drivers. The shell keeps it
+ * Explore: the map of routes, a search page for routes and drivers (like a maps app's), and a
+ * preview card for the tapped route. The shell keeps it
  * mounted (hidden when off the tab), so it loads once in the background and opens instantly.
  */
 export default function MapScreen({ visible = true }: { visible?: boolean }) {
-  const nav = useNavigate();
   const toast = useToast();
   const { profile, isAdmin } = useMe();
   const [routes, setRoutes] = useState<Route[] | null>(null);
@@ -50,23 +49,19 @@ export default function MapScreen({ visible = true }: { visible?: boolean }) {
   const [camera] = useState(savedCamera);
   const [mapReady, setMapReady] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [q, setQ] = useState(() => sessionStorage.getItem('explore-q') ?? '');
+  const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
-  const [open, setOpen] = useState(false);
-  // While typing, the results sit under the search instead of behind the keyboard.
-  const [docked, setDocked] = useState(false);
-  const [dock, setDock] = useState({ top: 0, h: 0 });
-  const topRef = useRef<HTMLDivElement>(null);
-  const sheetRef = useRef<HTMLElement>(null);
-  const drag = useRef<{ y: number; h: number; dy: number } | null>(null);
-  const dragged = useRef(false);
+  /** The full-screen search page is open. */
+  const [finding, setFinding] = useState(false);
+  /** The route whose preview card is up. */
+  const [picked, setPicked] = useState<Route | null>(null);
+  const [recent, setRecent] = useState<Recent[]>(readRecent);
   const [drivers, setDrivers] = useState<Profile[] | null>(null);
   const [searching, setSearching] = useState(false);
   const term = q.trim().toLowerCase();
 
   // Drivers by username prefix, debounced.
   useEffect(() => {
-    sessionStorage.setItem('explore-q', q);
     if (!term) {
       setDrivers(null);
       return;
@@ -84,9 +79,11 @@ export default function MapScreen({ visible = true }: { visible?: boolean }) {
   // What the map and list show: the chip, then the search text.
   const shown = useMemo(() => {
     if (!routes) return null;
-    const byKind = filter === 'all' || filter === 'drivers' ? routes : routes.filter((r) => kindOf(r) === filter);
-    return term ? byKind.filter((r) => r.name.toLowerCase().includes(term)) : byKind;
-  }, [routes, filter, term]);
+    return filter === 'all' ? routes : routes.filter((r) => kindOf(r) === filter);
+  }, [routes, filter]);
+  // The map's handlers are added once, so they look routes up here.
+  const routesRef = useRef(routes);
+  routesRef.current = routes;
 
   // The map's tiles get the network first; routes load once it has drawn (or after a few
   // seconds, if the map can't load), then go on top.
@@ -238,10 +235,15 @@ export default function MapScreen({ visible = true }: { visible?: boolean }) {
     });
     const open = (e: mapboxgl.MapMouseEvent & { features?: mapboxgl.MapboxGeoJSONFeature[] }) => {
       const id = e.features?.[0]?.properties?.id;
-      if (id) nav(`/r/${id}`);
+      const r = routesRef.current?.find((x) => x.id === id);
+      if (r) setPicked(r);
     };
     map.on('click', 'pins', open);
     map.on('click', 'lines', open);
+    // A tap on empty map puts the card away.
+    map.on('click', (e) => {
+      if (!map.queryRenderedFeatures(e.point, { layers: ['pins', 'lines', 'clusters'] }).length) setPicked(null);
+    });
     map.on('click', 'clusters', (e) => {
       const f = e.features?.[0];
       if (!f) return;
@@ -255,30 +257,16 @@ export default function MapScreen({ visible = true }: { visible?: boolean }) {
       map.on('mouseleave', layer, () => (map.getCanvas().style.cursor = ''));
     }
     refit();
-  }, [shown, counts, nav, camera]);
+  }, [shown, counts, camera]);
 
   useEffect(draw, [draw]);
 
-  // The space left between the search and the keyboard.
-  useEffect(() => {
-    if (!docked) return;
-    const vv = window.visualViewport;
-    const fit = () => {
-      const el = topRef.current;
-      const top = el ? el.offsetTop + el.offsetHeight + 8 : 0;
-      setDock({ top, h: Math.max(120, (vv ? vv.height + vv.offsetTop : window.innerHeight) - top - 8) });
-    };
-    fit();
-    vv?.addEventListener('resize', fit);
-    vv?.addEventListener('scroll', fit);
-    return () => {
-      vv?.removeEventListener('resize', fit);
-      vv?.removeEventListener('scroll', fit);
-    };
-  }, [docked]);
 
-  // The results sheet: follows the finger, settles open or shut (pullSheet). Searching keeps it open.
-  const pull = usePullSheet(sheetRef, open, setOpen, !docked);
+  // The picked route fills the map between the search and its card.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (map && picked) map.fitBounds(picked.bbox as [number, number, number, number], { padding: { top: 150, bottom: 300, left: 40, right: 40 }, maxZoom: 15 });
+  }, [picked]);
 
   const onReady = useCallback(
     (map: mapboxgl.Map) => {
@@ -302,129 +290,219 @@ export default function MapScreen({ visible = true }: { visible?: boolean }) {
     [draw],
   );
 
-  const listed = (shown ?? [])
-    .sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0) || a.name.localeCompare(b.name));
-  // Drivers are found by typing a name; the chips only filter routes.
-  const filters: Filter[] = ['all', 'official', 'private'];
-  const showDrivers = filter === 'drivers';
-  const showRoutes = filter !== 'drivers';
-  // Collapsed, the sheet shows a couple of rows; searching opens it.
-  const expanded = open || docked || dragging;
-  const title =
-    filter === 'drivers' ? 'Drivers' : routes === null ? 'Loading routes…' : filter === 'private' ? 'Your routes' : term ? 'Matching routes' : 'Public routes';
-  const count =
-    filter === 'drivers'
-      ? term && drivers
-        ? `${drivers.length} found`
-        : ''
-      : routes === null
-        ? ''
-        : `${listed.length} ${listed.length === 1 ? 'route' : 'routes'}`;
+  const remember = (item: Recent) => {
+    const next = [item, ...recent.filter((x) => x.id !== item.id)].slice(0, 6);
+    setRecent(next);
+    try {
+      localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    } catch {
+      // Not saved: recents are a convenience.
+    }
+  };
+  const close = () => {
+    setFinding(false);
+    setQ('');
+  };
+  const pick = (r: Route) => {
+    remember({ id: r.id, kind: 'route', title: r.name, sub: describe(r) });
+    close();
+    setPicked(r);
+  };
+
+  const byLaps = (list: Route[]) => [...list].sort((a, b) => (counts[b.id] ?? 0) - (counts[a.id] ?? 0) || a.name.localeCompare(b.name));
+  const matches = term && routes ? byLaps(routes.filter((r) => r.name.toLowerCase().includes(term.replace(/^@/, '')))).slice(0, 20) : [];
+  const popular = routes ? byLaps(routes.filter((r) => r.isPublic)).slice(0, 8) : null;
+  const routeRow = (r: Route) => (
+    <button key={r.id} onClick={() => pick(r)} style={{ gridTemplateColumns: '48px 1fr auto' }}>
+      <RouteGlyph route={r} strokeWidth={56} style={{ width: 48, height: 36 }} />
+      <span style={{ minWidth: 0 }}>
+        <span className="h2 ellipsis" style={{ display: 'block' }}>{r.name}</span>
+        <span className="sub ellipsis" style={{ display: 'block' }}>{describe(r)}</span>
+      </span>
+      <span className="sub">{counts[r.id] ? `${counts[r.id]} ${counts[r.id] === 1 ? 'lap' : 'laps'}` : ''}</span>
+    </button>
+  );
 
   return (
-    <main className={`ph soft fixed explore ${expanded ? 'pulled' : ''}`} hidden={!visible}>
+    <main className="ph soft fixed explore" hidden={!visible}>
       <div className="map">
         <MapView onReady={onReady} center={camera?.center ?? [15.5, 49.8]} zoom={camera?.zoom ?? 6} height="100%" label="Routes" />
       </div>
       <div className="edge" />
       <div className="sb" />
-      <div style={{ padding: '4px 16px' }} ref={topRef}>
-        <label className="glass field" style={{ color: 'var(--ink-2)' }}>
+      <div className="xp-top">
+        <button className="glass field xp-bar" onClick={() => setFinding(true)}>
           <I n="search" size={18} />
-          <span className="visually-hidden">Search routes and drivers</span>
-          <input
-            type="search"
-            placeholder="Routes and drivers"
-            value={q}
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="search"
-            onChange={(e) => {
-              setQ(e.target.value);
-              if (e.target.value) setOpen(true);
-            }}
-            onFocus={() => setDocked(true)}
-            onBlur={() => setDocked(false)}
-            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-          />
-          {searching ? (
-            <Spinner label="Searching" />
-          ) : (
-            q && (
-              <button aria-label="Clear search" onClick={() => setQ('')} style={{ display: 'grid' }}>
-                <I n="x" size={18} />
-              </button>
-            )
-          )}
-        </label>
+          <span className="ellipsis">Search routes and drivers</span>
+        </button>
+        <div className="xp-chips" role="group" aria-label="Show">
+          {(['all', 'official', 'private'] as Filter[]).map((f) => (
+            <button key={f} className="glass chip" aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              {FILTER_LABEL[f]}
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="sheet-clip xs-clip">
-      <section
-        ref={pull.ref}
-        className={`glass sheet xs ${expanded ? 'open' : ''}`}
-        aria-label="Results"
-        // Keeps the search focused (and the list in place) when a result is tapped.
-        onMouseDown={(e) => docked && e.preventDefault()}
-      >
-        <button
-          className="xs-pull"
-          aria-expanded={expanded}
-          aria-label={expanded ? 'Show less' : 'Show all routes'}
-          onClick={pull.onClick}
-        >
-          <span className="grab" />
-        </button>
-        <div className="xs-body">
-          <div className="k">{routes === null ? 'Loading routes…' : term ? 'Matching routes' : 'Routes'}</div>
-          {routes === null ? (
-            <div style={{ display: 'grid', placeItems: 'center', padding: 20 }}>
-              <Spinner />
+      {picked && (
+        <section className="glass xp-card" aria-label={`${picked.name}, route`}>
+          <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr auto', gap: 14, alignItems: 'center' }}>
+            <RouteGlyph route={picked} strokeWidth={56} style={{ width: 64, height: 48 }} />
+            <div style={{ minWidth: 0 }}>
+              <div className="h2 ellipsis">{picked.name}</div>
+              <div className="sub ellipsis">
+                {describe(picked)}
+                {counts[picked.id] ? ` · ${counts[picked.id]} ${counts[picked.id] === 1 ? 'lap' : 'laps'}` : ''}
+              </div>
             </div>
-          ) : listed.length === 0 ? (
-            <p className="lbl" style={{ padding: '10px 0' }}>
-              {term ? `No route name contains “${q.trim()}”.` : 'No routes yet. When a creator publishes one, it shows up here with its leaderboard.'}
-            </p>
-          ) : (
-            <div className="rows">
-              {listed.map((r) => (
-                <Link key={r.id} to={`/r/${r.id}`} style={{ gridTemplateColumns: '60px 1fr auto' }}>
-                  <RouteGlyph route={r} strokeWidth={56} style={{ width: 60, height: 42 }} />
-                  <div style={{ minWidth: 0 }}>
-                    <div className="h2 ellipsis">{r.name}</div>
-                    <div className="sub">
-                      {formatDistance(r.lengthM)} · {r.official ? 'Official' : !r.isPublic ? 'Private' : r.isLoop ? 'Lap' : r.startType[0].toUpperCase() + r.startType.slice(1)}
-                    </div>
-                  </div>
-                  {r.isPublic && <RecordCell routeId={r.id} acc={!!r.official} />}
-                </Link>
-              ))}
+            <button className="ib" aria-label="Close" onClick={() => setPicked(null)}>
+              <I n="x" size={18} />
+            </button>
+          </div>
+          {picked.isPublic && (
+            <div className="between" style={{ marginTop: 12 }}>
+              <span className="k">Record</span>
+              <RecordCell routeId={picked.id} acc={!!picked.official} />
             </div>
           )}
-          {expanded && term && (
-            <>
-              <div className="k" style={{ marginTop: 14 }}>Drivers</div>
-              {drivers && drivers.length === 0 && !searching ? (
-                <p className="lbl" style={{ padding: '10px 0' }}>No driver&rsquo;s name or @username starts with “{q.trim().replace(/^@/, '')}”.</p>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 14 }}>
+            <Link className="solid" style={{ height: 46 }} to={`/drive/${picked.id}`}>
+              <I n="flag" sm />
+              Drive
+            </Link>
+            <Link className="solid sec" style={{ height: 46 }} to={`/r/${picked.id}`}>
+              Details
+            </Link>
+          </div>
+        </section>
+      )}
+
+      {finding && (
+        <div className="xp-find" role="dialog" aria-label="Search">
+          <div className="sb" />
+          <div className="xp-find-top">
+            <label className="glass field" style={{ color: 'var(--ink-2)' }}>
+              <button aria-label="Back to the map" onClick={close} style={{ display: 'grid' }}>
+                <I n="back" size={20} />
+              </button>
+              <span className="visually-hidden">Search routes and drivers</span>
+              <input
+                type="search"
+                placeholder="Routes and drivers"
+                value={q}
+                autoFocus
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                enterKeyHint="search"
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') close();
+                  if (e.key === 'Enter' && matches[0]) pick(matches[0]);
+                }}
+              />
+              {searching ? (
+                <Spinner label="Searching" />
               ) : (
-                <div className="rows">
-                  {(drivers ?? []).map((p) => (
-                    <Link key={p.id} to={`/u/${p.username}`}>
-                      <Avatar name={p.username} hue={p.avatarHue} uid={p.id} />
-                      <WhoText p={p} />
-                      <I n="fwd" style={{ color: 'var(--ink-2)' }} />
-                    </Link>
-                  ))}
-                </div>
+                q && (
+                  <button aria-label="Clear search" onClick={() => setQ('')} style={{ display: 'grid' }}>
+                    <I n="x" size={18} />
+                  </button>
+                )
               )}
-            </>
-          )}
+            </label>
+          </div>
+          <div className="xp-find-body">
+            {!term ? (
+              <>
+                {recent.length > 0 && (
+                  <>
+                    <div className="k">Recent</div>
+                    <div className="rows">
+                      {recent.map((x) => {
+                        const r = x.kind === 'route' ? routes?.find((r) => r.id === x.id) : undefined;
+                        const inner = (
+                          <>
+                            <span className="xp-ic"><I n="history" size={18} /></span>
+                            <span style={{ minWidth: 0 }}>
+                              <span className="h2 ellipsis" style={{ display: 'block' }}>{x.title}</span>
+                              <span className="sub ellipsis" style={{ display: 'block' }}>{x.sub}</span>
+                            </span>
+                            <I n="fwd" style={{ color: 'var(--ink-2)' }} />
+                          </>
+                        );
+                        return x.kind === 'user' ? (
+                          <Link key={x.id} to={`/u/${x.username}`} onClick={close}>{inner}</Link>
+                        ) : r ? (
+                          <button key={x.id} onClick={() => pick(r)}>{inner}</button>
+                        ) : null;
+                      })}
+                    </div>
+                  </>
+                )}
+                <div className="k" style={{ marginTop: recent.length ? 18 : 0 }}>Popular routes</div>
+                {popular === null ? (
+                  <div style={{ display: 'grid', placeItems: 'center', padding: 20 }}><Spinner /></div>
+                ) : popular.length === 0 ? (
+                  <p className="lbl" style={{ padding: '10px 0' }}>No routes yet. When a creator publishes one, it shows up here with its leaderboard.</p>
+                ) : (
+                  <div className="rows">{popular.map(routeRow)}</div>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="k">Routes</div>
+                {routes === null ? (
+                  <div style={{ display: 'grid', placeItems: 'center', padding: 20 }}><Spinner /></div>
+                ) : matches.length === 0 ? (
+                  <p className="lbl" style={{ padding: '10px 0' }}>No route name contains “{q.trim()}”.</p>
+                ) : (
+                  <div className="rows">{matches.map(routeRow)}</div>
+                )}
+                <div className="k" style={{ marginTop: 18 }}>Drivers</div>
+                {drivers && drivers.length === 0 && !searching ? (
+                  <p className="lbl" style={{ padding: '10px 0' }}>No driver&rsquo;s name or @username starts with “{q.trim().replace(/^@/, '')}”.</p>
+                ) : (
+                  <div className="rows">
+                    {(drivers ?? []).map((p) => (
+                      <Link
+                        key={p.id}
+                        to={`/u/${p.username}`}
+                        onClick={() => {
+                          remember({ id: p.id, kind: 'user', username: p.username, title: p.displayName || p.username, sub: `@${p.username}` });
+                          close();
+                        }}
+                      >
+                        <Avatar name={p.username} hue={p.avatarHue} uid={p.id} />
+                        <WhoText p={p} />
+                        <I n="fwd" style={{ color: 'var(--ink-2)' }} />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </div>
         </div>
-      </section>
-      </div>
+      )}
     </main>
   );
+}
+
+/** A route's one-line description: length and what kind it is. */
+const describe = (r: Route) =>
+  `${formatDistance(r.lengthM)} · ${r.official ? 'Official' : !r.isPublic ? 'Private' : r.isLoop ? 'Lap' : r.startType[0].toUpperCase() + r.startType.slice(1)}`;
+
+/** What the search page lists under Recent (per device). */
+type Recent = { id: string; kind: 'route' | 'user'; title: string; sub: string; username?: string };
+const RECENT_KEY = 'explore-recent';
+function readRecent(): Recent[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
 }
 
 /** The route record, as on the leaderboard's first row. */
@@ -452,6 +530,6 @@ function fit(map: mapboxgl.Map, routes: Route[]) {
     e = Math.max(e, r.bbox[2]);
     n = Math.max(n, r.bbox[3]);
   });
-  // Leave room for the search on top and the results sheet below.
-  map.fitBounds([w, s, e, n], { padding: { top: 140, bottom: 200, left: 40, right: 40 }, maxZoom: 13, duration: 0 });
+  // Leave room for the search and chips on top and the tab bar below.
+  map.fitBounds([w, s, e, n], { padding: { top: 150, bottom: 140, left: 40, right: 40 }, maxZoom: 13, duration: 0 });
 }
