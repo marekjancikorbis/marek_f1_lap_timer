@@ -133,7 +133,7 @@ export default function RunHistory() {
         <>
           {theoretical && counted.length > 1 && (
             <div style={{ padding: '16px 16px 0' }}>
-              <div className="glass lift card" style={{ padding: '18px 20px' }}>
+              <div className="glass lift card" style={{ padding: '12px 13px' }}>
                 <div className="between">
                   <span className="k">Ideal lap</span>
                   <span className="k">Best sectors combined</span>

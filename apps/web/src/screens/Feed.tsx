@@ -232,7 +232,7 @@ export function Feed() {
           </div>
         </Link>
         {newCount > 0 && (
-          <button className="glass tl w2" style={{ textAlign: 'center', padding: 12 }} onClick={() => void loadFirst(true)}>
+          <button className="glass tl w2" style={{ textAlign: 'center', padding: 8 }} onClick={() => void loadFirst(true)}>
             <span className="k">
               {newCount} new {newCount === 1 ? 'lap' : 'laps'} ↑
             </span>

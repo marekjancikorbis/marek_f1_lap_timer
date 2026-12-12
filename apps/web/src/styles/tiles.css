@@ -231,7 +231,7 @@ svg.i.sm { width: 18px; height: 18px }
 
 /* ---------- Home: the bento of glass tiles ---------- */
 .ph.sl .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px }
-.ph.sl .tl { border-radius: 21px; padding: 16px; position: relative; min-width: 0; display: block }
+.ph.sl .tl { border-radius: 21px; padding: 10px; position: relative; min-width: 0; display: block }
 .ph.sl .w2 { grid-column: span 2 }
 .ph.sl .top-r { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 8px 20px 20px }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; align-items: end; height: 44px; margin-top: 12px }
@@ -321,7 +321,7 @@ button.glass:where(:active) { transform: scale(.96) }
 .head .head-t { padding: 8px 4px 0 } .head .head-t .title { padding: 0 }
 .pad { padding: 0 16px }
 .sec { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-stretch: 115%; color: var(--ink-2); padding: 0 8px; margin: 20px 0 8px }
-.card { border-radius: 16px; padding: 6px 18px }
+.card { border-radius: 16px; padding: 4px 12px }
 .card.rows > * { padding: 12px 0 }
 .scrim { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); animation: ph-fade .2s ease-out both }
 .sheet-b.modal { position: fixed; max-width: 544px; margin: 0 auto; bottom: calc(8px + var(--safe-b)); padding: 10px 20px 22px; max-height: 88dvh; overflow: auto;
@@ -450,11 +450,11 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .map-pic-tint img { width: 100%; height: 100%; display: block; filter: var(--map-filter) }
 .map-pic-tint::after { content: ""; position: absolute; inset: 0; background: var(--map-tint); mix-blend-mode: color }
 /* the page scrolls; shut, the sheet reaches down to 12 px above the tab bar, and its end stops there too */
-.glass.profile-sheet { margin: 166px 8px 0; border-radius: 26px; padding: 20px; min-height: calc(100dvh - var(--sbh) - 52px - 166px - 98px - var(--safe-b)) }
+.glass.profile-sheet { margin: 166px 8px 0; border-radius: 26px; padding: 13px; min-height: calc(100dvh - var(--sbh) - 52px - 166px - 98px - var(--safe-b)) }
 .ph.profile.docked { padding-bottom: calc(var(--safe-b) + 98px) }
 
 /* Admin: the mockup's cards and rows */
-.glass.admin-card { border-radius: 16px; padding: 16px 18px; margin: 10px 16px 0 }
+.glass.admin-card { border-radius: 16px; padding: 10px 12px; margin: 10px 16px 0 }
 .admin-sec { display: block; padding: 20px 24px 4px; margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-stretch: 115% }
 .ph .admin-note { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fill); color: var(--ink); font-size: 15px }
 .ph .note-box { margin: 8px 16px 0; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 14px; color: var(--ink-2) }
@@ -561,7 +561,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 @media (prefers-reduced-motion: reduce) { .glass.xp-card, .xp-find { animation: none } }
 /* Nested corners: an element near its container's edge gets inner radius = outer radius - gap.
    Cards with buttons at the foot (.has-act) put them --in from the edges. */
-.has-act { --cr: 21px; --pad: 16px; --in: 12px; border-radius: var(--cr) !important; padding: var(--pad) var(--pad) var(--in) !important }
+.has-act { --cr: 21px; --pad: 10px; --in: 12px; border-radius: var(--cr) !important; padding: var(--pad) var(--pad) var(--in) !important }
 .has-act > .act { margin: 14px calc(var(--in) - var(--pad)) 0 !important; width: auto; display: flex; gap: var(--in) }
 .has-act > .act .solid { flex: 1; width: auto }
 .has-act > .act.solid, .has-act > .act .solid { border-radius: calc(var(--cr) - var(--in)); height: 46px }

@@ -256,7 +256,7 @@ export function SectorList({ table, refLabel, totalMs, who }: { table: SectorTab
   const gain = (table ?? []).reduce<Row | null>((m, t) => (t.row.deltaMs != null && t.row.deltaMs < 0 && (!m || t.row.deltaMs < (m.deltaMs ?? 0)) ? t.row : m), null);
 
   return (
-    <div className="glass lift card" style={{ margin: '14px 16px 0', padding: '18px 20px', display: 'grid', gap: 14 }}>
+    <div className="glass lift card" style={{ margin: '14px 16px 0', padding: '12px 13px', display: 'grid', gap: 14 }}>
       {!table ? (
         <p className="lbl">This lap was timed on an older version of the route, so its sectors can&rsquo;t be shown.</p>
       ) : !table.length ? (
@@ -481,7 +481,7 @@ export function LapTabs({
           <>
             {readout}
             {(cmp?.speed || hasSpeed) && (
-              <div className="glass lift card" style={{ margin: '14px 16px 0', padding: '16px 18px' }}>
+              <div className="glass lift card" style={{ margin: '14px 16px 0', padding: '10px 12px' }}>
                 <div className="between">
                   <span className="k">Speed · km/h</span>
                   <span className="k">Top <b style={{ color: 'var(--ink)' }}>{Math.round(Math.max(...(cmp?.speed ? cmp.speed.map((x) => x.a) : lap.profile!.speedDms.map((v) => v * 0.36))))}</b></span>
@@ -500,7 +500,7 @@ export function LapTabs({
               </div>
             )}
             {cmp ? (
-              <div className="glass lift card" style={{ margin: '10px 16px 0', padding: '16px 18px' }}>
+              <div className="glass lift card" style={{ margin: '10px 16px 0', padding: '10px 12px' }}>
                 <div className="between" style={{ alignItems: 'center' }}>
                   <span className="k">Gap to {ref!.label}</span>
                   {top != null && <span className={`dl ${top <= 0 ? 'best' : 'loss'}`}>{formatDelta(top, 2)}</span>}

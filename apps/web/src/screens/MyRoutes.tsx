@@ -136,7 +136,7 @@ export default function MyRoutes() {
         ) : (
           <div style={{ padding: '14px 16px 0', display: 'grid', gap: 10 }}>
             {logbook.map(({ route: r, laps }) => (
-              <Link key={r.id} to={`/r/${r.id}/history`} className="glass lift card" style={{ padding: '18px 20px', display: 'block' }}>
+              <Link key={r.id} to={`/r/${r.id}/history`} className="glass lift card" style={{ padding: '12px 13px', display: 'block' }}>
                 <div className="h2 ellipsis" style={{ paddingRight: 120 }}>{r.name}</div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 10 }}>
                   <span className="t t3">{pbs.has(r.id) ? formatLap(pbs.get(r.id)) : '–'}</span>
@@ -153,7 +153,7 @@ export default function MyRoutes() {
       ) : (
         <div style={{ padding: '16px 16px 0', display: 'grid', gap: 10 }}>
           {own.length === 0 ? (
-            <div className="glass lift card" style={{ padding: '18px 20px', display: 'grid', gap: 12 }}>
+            <div className="glass lift card" style={{ padding: '12px 13px', display: 'grid', gap: 12 }}>
               <div>
                 <div className="h2">No routes yet</div>
                 <div className="sub" style={{ marginTop: 4 }}>Draw a route on the map, split it into sectors, then drive it.</div>
@@ -249,7 +249,7 @@ function DriverPanel({ request, onRequested }: { request: CreatorRequest | null 
   }
 
   return (
-    <div className="glass lift card" style={{ padding: '18px 20px', display: 'grid', gap: 12, marginTop: 8 }}>
+    <div className="glass lift card" style={{ padding: '12px 13px', display: 'grid', gap: 12, marginTop: 8 }}>
       <div>
         <b>Want to publish a route?</b>
         <div className="lbl" style={{ marginTop: 4 }}>

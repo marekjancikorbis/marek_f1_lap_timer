@@ -106,7 +106,7 @@ export default function Settings() {
 
   const [theme, setTheme] = useTheme();
 
-  const card = { borderRadius: 16, padding: '16px 18px' } as const;
+  const card = { borderRadius: 16, padding: '10px 12px' } as const;
 
   const usePct = usage ? Math.max(usage.mapLoads / USAGE_CAP.mapLoads, usage.directions / USAGE_CAP.directions, usage.staticMaps / USAGE_CAP.staticMaps) * 100 : 0;
   const requestBox = (label: string, placeholder: string, primary: boolean) => (

@@ -95,7 +95,7 @@ export default function Notifications() {
                 if (n.type !== 'beaten') return null;
                 const { text, to } = describe(n);
                 return (
-                  <div key={n.id} className="glass lift card" style={{ padding: 16, display: 'grid', gridTemplateColumns: '40px 1fr auto', gap: 12, alignItems: 'center' }}>
+                  <div key={n.id} className="glass lift card" style={{ padding: 10, display: 'grid', gridTemplateColumns: '40px 1fr auto', gap: 12, alignItems: 'center' }}>
                     <Link to={`/u/${n.fromName}`} aria-label={n.fromName}>
                       <Avatar name={n.fromName} size={40} uid={n.fromId} />
                     </Link>
