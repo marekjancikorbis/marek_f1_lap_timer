@@ -94,7 +94,7 @@ export default function Drive() {
           <>
             <span style={{ display: 'flex', gap: 6 }}>
               {gps}
-              {cfg.replay && <span className="glass chip" style={{ height: 40, borderRadius: 12, color: 'var(--s-y)' }}>Simulated</span>}
+              {cfg.replay && <span className="glass chip" style={{ height: 40, borderRadius: 14, color: 'var(--s-y)' }}>Simulated</span>}
             </span>
             {running ? (
               <span>
@@ -285,7 +285,7 @@ function GpsChip({ ok, accuracy, clear }: { ok: boolean; accuracy: number | null
   return (
     <span
       className={`glass chip${clear ? ' clear' : ''}`}
-      style={clear ? undefined : { height: 40, borderRadius: 12 }}
+      style={clear ? undefined : { height: 40, borderRadius: 14 }}
       aria-label={ok ? `GPS accuracy ${Math.round(accuracy ?? 0)} metres` : 'No GPS'}
     >
       <span className="dot" style={{ background: clear ? 'currentColor' : good ? 'var(--s-g)' : fair ? 'var(--s-y)' : '#ff5a5f' }} />
@@ -357,7 +357,7 @@ function SectorPills({ s, ctl }: { s: DriveState; ctl: DriveController }) {
           <div
             key={b}
             className={`glass ${big ? `tint-${big.colour[0]}` : ''}`}
-            style={{ height: 76, borderRadius: 23, display: 'grid', placeItems: 'center', alignContent: 'center', gap: 4, ...(!big && b === current ? { boxShadow: 'inset 0 0 0 2px var(--ink)' } : null) }}
+            style={{ height: 76, borderRadius: 27, display: 'grid', placeItems: 'center', alignContent: 'center', gap: 4, ...(!big && b === current ? { boxShadow: 'inset 0 0 0 2px var(--ink)' } : null) }}
           >
             <span className="k" style={big ? { color: 'inherit', opacity: 0.8 } : b === current ? { color: 'var(--ink)' } : undefined}>S{b + 1}</span>
             {big ? (

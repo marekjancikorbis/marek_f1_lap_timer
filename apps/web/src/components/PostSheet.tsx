@@ -85,7 +85,7 @@ export function PostSheet({ open, onClose, run, route, myRuns, onPosted }: { ope
             <I n="x" />
           </button>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'end', gap: 8, padding: 14, borderRadius: 12, background: 'color-mix(in srgb, var(--ink) 8%, transparent)' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', alignItems: 'end', gap: 8, padding: 14, borderRadius: 14, background: 'color-mix(in srgb, var(--ink) 8%, transparent)' }}>
           <div style={{ minWidth: 0 }}>
             <div className="lbl ellipsis">{route.name}</div>
             <div className="t t3" style={{ marginTop: 6 }}>{formatLap(run.totalMs)}</div>

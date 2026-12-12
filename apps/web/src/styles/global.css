@@ -42,10 +42,10 @@
   --font-num: 'Saira Variable', system-ui, sans-serif;
   --skew: -18deg;
 
-  --r-sm: 6px;
-  --r-md: 7px;
-  --r-lg: 11px;
-  --r-xl: 14px;
+  --r-sm: 7px;
+  --r-md: 8px;
+  --r-lg: 13px;
+  --r-xl: 16px;
 
   --s-1: 4px;
   --s-2: 8px;
@@ -818,7 +818,7 @@ input[type='range'] {
   min-width: 18px;
   height: 18px;
   padding: 0 5px;
-  border-radius: 6px;
+  border-radius: 7px;
   background: var(--purple);
   color: var(--on-navy);
   font-size: 11px;

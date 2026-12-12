@@ -540,7 +540,7 @@ export function LapTabs({
           <div className="sb" />
           <div style={{ padding: '4px 16px', display: 'flex', gap: 10, alignItems: 'center' }}>
             {back}
-            <div className="glass lift" style={{ flex: 1, minWidth: 0, height: 48, borderRadius: 14, padding: '0 14px 0 5px', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div className="glass lift" style={{ flex: 1, minWidth: 0, height: 48, borderRadius: 16, padding: '0 14px 0 5px', display: 'flex', alignItems: 'center', gap: 10 }}>
               <Avatar name={lap.username} hue={lap.avatarHue} uid={lap.userId} size={38} />
               <b className="ellipsis" style={{ flex: 1 }}>{who ?? lap.username}</b>
               <span className={`t t4${rankOne ? ' acc' : ''}`}>{formatLap(lap.totalMs)}</span>
@@ -593,7 +593,7 @@ export function LapTabs({
                   </div>
                   <button
                     className="chip"
-                    style={{ height: 44, borderRadius: 13, padding: '0 14px' }}
+                    style={{ height: 44, borderRadius: 15, padding: '0 14px' }}
                     aria-label={`Playback speed ${speed}×. Change`}
                     onClick={() => setSpeed(SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length])}
                   >

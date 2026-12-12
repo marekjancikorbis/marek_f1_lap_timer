@@ -29,7 +29,7 @@ export default function Admin() {
   return (
     <main className="ph soft">
       <div className="sb" />
-      <ScreenHead back title="Admin" right={<span className="glass chip" style={{ height: 44, borderRadius: 13 }}>{isOwner ? 'Owner' : 'Admin'}</span>} />
+      <ScreenHead back title="Admin" right={<span className="glass chip" style={{ height: 44, borderRadius: 15 }}>{isOwner ? 'Owner' : 'Admin'}</span>} />
       <div style={{ overflowX: 'auto', padding: '14px 16px 0' }}>
         <Segmented
           label="Admin section"

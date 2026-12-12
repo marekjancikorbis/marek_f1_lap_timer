@@ -110,14 +110,14 @@ body { margin: 0; -webkit-font-smoothing: antialiased }
 svg.i { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none }
 svg.i.sm { width: 18px; height: 18px }
 /* .solid is the mockup's .btn */
-.solid { height: 52px; border-radius: 16px; background: var(--main); color: var(--on-main); font-weight: 650; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform var(--d-screen) var(--spring); width: 100% }
+.solid { height: 52px; border-radius: 19px; background: var(--main); color: var(--on-main); font-weight: 650; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 8px; transition: transform var(--d-screen) var(--spring); width: 100% }
 .solid.quiet { background: var(--fill-2); color: var(--ink) }
 .solid.inv { background: var(--on-go); color: var(--inv-ink, #fff) }
-.solid.sm { height: 40px; border-radius: 12px; width: auto; padding: 0 16px; font-size: 14px }
+.solid.sm { height: 40px; border-radius: 14px; width: auto; padding: 0 16px; font-size: 14px }
 .solid.danger { background: color-mix(in srgb, #ff5a5f 18%, transparent); color: #ff9a9d }
 .solid:active { transform: scale(.96); transition-duration: var(--d-press); transition-timing-function: var(--ease-press) }
 .solid:disabled { opacity: .45; transform: none }
-.ph .chip { height: 32px; padding: 0 12px; border-radius: 10px; font-size: 13px; font-weight: 650; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+.ph .chip { height: 32px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 650; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   background: var(--fill); color: inherit; min-height: 0; letter-spacing: 0; text-transform: none; box-shadow: none }
 .ph .chip.glass { background: var(--g2); box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--edge-hi), 0 10px 30px -10px rgba(0,0,0,.45) }
 .ph .chip.main { background: var(--main); color: var(--on-main) }
@@ -140,7 +140,7 @@ svg.i.sm { width: 18px; height: 18px }
 .st i.p { background: var(--s-p) } .st i.g { background: var(--s-g) } .st i.y { background: var(--s-y) }
 .st.thick { height: 8px }
 /* delta: sign, tint and colour together */
-.dl { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 8px; font-weight: 700; font-stretch: 75%; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap }
+.dl { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 9px; font-weight: 700; font-stretch: 75%; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap }
 .dl.gain { color: var(--s-g); background: color-mix(in srgb, var(--s-g) 16%, transparent) }
 .dl.best { color: #c9a8ff; background: color-mix(in srgb, var(--s-p) 22%, transparent) }
 .dl.loss { color: var(--s-y); background: color-mix(in srgb, var(--s-y) 16%, transparent) }
@@ -150,7 +150,7 @@ svg.i.sm { width: 18px; height: 18px }
 .between { display: flex; justify-content: space-between; align-items: baseline; gap: 12px }
 .stack { display: grid; gap: 10px }
 
-.sheet-b { position: absolute; left: 8px; right: 8px; bottom: 8px; border-radius: 24px; padding: 10px 20px 20px }
+.sheet-b { position: absolute; left: 8px; right: 8px; bottom: 8px; border-radius: 28px; padding: 10px 20px 20px }
 .grab { display: block; width: 36px; height: 5px; border-radius: 3px; background: var(--fill-2); margin: 0 auto 14px }
 /* .rows is the mockup's .list */
 .rows > * { display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; min-height: 60px; padding: 8px 0 }
@@ -171,13 +171,13 @@ svg.i.sm { width: 18px; height: 18px }
 .av img { width: 100%; height: 100%; object-fit: cover }
 
 /* tab bar: labelled tabs in one capsule, Drive raised in the middle */
-.dock { position: fixed; left: 12px; right: 12px; bottom: calc(20px + var(--safe-b)); max-width: 536px; margin: 0 auto; height: 66px; border-radius: 33px; padding: 5px;
+.dock { position: fixed; left: 12px; right: 12px; bottom: calc(20px + var(--safe-b)); max-width: 536px; margin: 0 auto; height: 66px; border-radius: 38px; padding: 5px;
   display: grid; grid-template-columns: repeat(5, 1fr); align-items: stretch; z-index: 30 }
-.dock .tab { border-radius: 28px; display: grid; place-items: center; align-content: center; gap: 3px; color: var(--ink-2); font-size: 11px; font-weight: 650;
+.dock .tab { border-radius: 33px; display: grid; place-items: center; align-content: center; gap: 3px; color: var(--ink-2); font-size: 11px; font-weight: 650;
   -webkit-user-select: none; user-select: none; touch-action: manipulation; transition: color var(--d-state) var(--ease-out), background-color var(--d-state) var(--ease-out) }
 .dock .tab { text-decoration: none }
 .dock .tab.on { color: var(--ink); background: var(--fill-2) }
-.dock .tab.go { width: 56px; height: 56px; align-self: center; justify-self: center; border-radius: 13px; background: var(--go); color: var(--on-go);
+.dock .tab.go { width: 56px; height: 56px; align-self: center; justify-self: center; border-radius: 16px; background: var(--go); color: var(--on-go);
   box-shadow: 0 6px 18px -6px color-mix(in srgb, var(--go) 80%, transparent) }
 .dock .tab.go.on { box-shadow: 0 0 0 3px var(--ink) }
 .dock .tab svg { transition: transform .45s var(--spring) }
@@ -213,25 +213,25 @@ svg.i.sm { width: 18px; height: 18px }
 
 /* ---------- screens without a map ---------- */
 .title { font-size: 32px; font-weight: 750; letter-spacing: -.025em; line-height: 1.05 }
-.ph .field { height: 52px; border-radius: 16px; padding: 0 18px; display: flex; align-items: center; gap: 10px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--hair); font-size: 16px; width: 100% }
+.ph .field { height: 52px; border-radius: 19px; padding: 0 18px; display: flex; align-items: center; gap: 10px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--hair); font-size: 16px; width: 100% }
 .ph .field input, .ph .field textarea, .ph input.field, .ph textarea.field { background: none; border: 0; outline: 0; color: var(--ink); font: inherit; font-size: 16px; flex: 1; min-width: 0; width: 100% }
 .ph input.field { background: var(--fill) }
-.ph textarea.field { height: auto; min-height: 96px; padding: 14px 18px; border-radius: 13px; resize: vertical; background: var(--fill) }
+.ph textarea.field { height: auto; min-height: 96px; padding: 14px 18px; border-radius: 15px; resize: vertical; background: var(--fill) }
 .ph .field input::placeholder, .ph .field::placeholder { color: var(--ink-2) }
 .ph .field:focus-within, .ph .field:focus { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 40%, transparent) }
-.seg { height: 44px; border-radius: 13px; padding: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr }
-.seg > * { display: grid; place-items: center; border-radius: 9px; font-size: 14px; font-weight: 650; color: var(--ink-2); transition: background-color .2s, color .2s }
+.seg { height: 44px; border-radius: 15px; padding: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr }
+.seg > * { display: grid; place-items: center; border-radius: 11px; font-size: 14px; font-weight: 650; color: var(--ink-2); transition: background-color .2s, color .2s }
 .seg > .on { background: var(--ink); color: var(--night) }
 .bar { display: grid; grid-template-columns: 26px 1fr 64px; align-items: center; gap: 10px }
 .bar i { height: 10px; border-radius: 5px; justify-self: end }
 .bar b { font-size: 17px; text-align: right }
 .bars { display: grid; gap: 14px }
-.pill { height: 72px; border-radius: 22px; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 0 14px 0 16px }
+.pill { height: 72px; border-radius: 26px; display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: 0 14px 0 16px }
 .pill .av { width: 40px; height: 40px }
 
 /* ---------- Home: the bento of glass tiles ---------- */
 .ph.sl .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px }
-.ph.sl .tl { border-radius: 18px; padding: 16px; position: relative; min-width: 0; display: block }
+.ph.sl .tl { border-radius: 21px; padding: 16px; position: relative; min-width: 0; display: block }
 .ph.sl .w2 { grid-column: span 2 }
 .ph.sl .top-r { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 8px 20px 20px }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; align-items: end; height: 44px; margin-top: 12px }
@@ -321,7 +321,7 @@ button.glass:where(:active) { transform: scale(.96) }
 .head .head-t { padding: 8px 4px 0 } .head .head-t .title { padding: 0 }
 .pad { padding: 0 16px }
 .sec { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-stretch: 115%; color: var(--ink-2); padding: 0 8px; margin: 20px 0 8px }
-.card { border-radius: 14px; padding: 6px 18px }
+.card { border-radius: 16px; padding: 6px 18px }
 .card.rows > * { padding: 12px 0 }
 .scrim { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.45); animation: ph-fade .2s ease-out both }
 .sheet-b.modal { position: fixed; max-width: 544px; margin: 0 auto; bottom: calc(8px + var(--safe-b)); padding: 10px 20px 22px; max-height: 88dvh; overflow: auto;
@@ -329,7 +329,7 @@ button.glass:where(:active) { transform: scale(.96) }
 @keyframes sheet-up { from { transform: translateY(105%) } }
 @media (prefers-reduced-motion: reduce) { .sheet-b.modal { animation: ph-fade var(--d-fast) var(--ease-out) both } }
 .toast-host { position: fixed; left: 0; right: 0; bottom: calc(100px + var(--safe-b)); display: flex; justify-content: center; pointer-events: none; z-index: 70 }
-.glass.toast { pointer-events: auto; border-radius: 16px; padding: 14px 20px; font-weight: 600; font-size: 15px; max-width: calc(100vw - 32px); color: var(--ink);
+.glass.toast { pointer-events: auto; border-radius: 19px; padding: 14px 20px; font-weight: 600; font-size: 15px; max-width: calc(100vw - 32px); color: var(--ink);
   animation: toast-in 320ms var(--spring) both }
 .glass.toast.error { background: color-mix(in srgb, #ff5a5f 80%, transparent); color: #fff }
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) } }
@@ -355,9 +355,9 @@ button.glass:where(:active) { transform: scale(.96) }
    reaches below the frame (Explore: 12 px above the tab bar) and keeps its rounded bottom corners. */
 .sheet-clip { position: absolute; left: 8px; right: 8px; overflow: hidden; pointer-events: none; z-index: 1 }
 .sheet-clip > * { pointer-events: auto }
-.xs-clip { top: calc(var(--sbh) + 80px); bottom: calc(98px + var(--safe-b)); border-radius: 22px }
-.rs-clip { top: calc(var(--sbh) + 68px); bottom: calc(8px + var(--safe-b)); border-radius: 24px }
-.glass.xs { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 22px; padding: 0 18px 12px;
+.xs-clip { top: calc(var(--sbh) + 80px); bottom: calc(98px + var(--safe-b)); border-radius: 26px }
+.rs-clip { top: calc(var(--sbh) + 68px); bottom: calc(8px + var(--safe-b)); border-radius: 28px }
+.glass.xs { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 26px; padding: 0 18px 12px;
   display: flex; flex-direction: column; height: 100%; --peek-max: .51;
   transform: translateY(var(--shut, 60%)); transition: transform .52s var(--spring) }
 .glass.xs.open { transform: none }
@@ -396,7 +396,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .dv :where(h1, h2, p) { margin: 0; font: inherit }
 :where(.dv button) { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; touch-action: manipulation }
 .dv-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px }
-.dv .chip { height: 36px; padding: 0 14px; border-radius: 11px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap }
+.dv .chip { height: 36px; padding: 0 14px; border-radius: 13px; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap }
 .dv .chip.clear { height: 38px; font-size: 15px }
 .dv .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex: none }
 .dv-center { flex: 1; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center }
@@ -416,14 +416,14 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .dv.turn-cw, .dv.turn-ccw { inset: auto; top: 0; left: 0; width: 100vh; height: 100vw; transform-origin: top left; padding-top: 22px }
 .dv.turn-cw { transform: translateX(100vw) rotate(90deg) }
 .dv.turn-ccw { transform: translateY(100vh) rotate(-90deg) }
-.dv-banner { position: absolute; left: 12px; right: 12px; top: calc(var(--safe-t) + 66px); border-radius: 17px; padding: 16px 18px; display: flex; gap: 12px; align-items: center;
+.dv-banner { position: absolute; left: 12px; right: 12px; top: calc(var(--safe-t) + 66px); border-radius: 20px; padding: 16px 18px; display: flex; gap: 12px; align-items: center;
   color: var(--ink); background: color-mix(in srgb, #ff5a5f 70%, transparent) !important; animation: ph-fade var(--d-fast) var(--ease-out) both; z-index: 5 }
 .dv-lights { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 320px }
 .dv-lights span { width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 12%, transparent); transition: background-color .08s, box-shadow .08s }
 .dv-lights span.on { background: #ff3b30; box-shadow: 0 0 18px #ff3b30 }
-.dv-hold { position: relative; width: 100%; height: 58px; border-radius: 17px; font-weight: 600; font-size: 17px; overflow: hidden; -webkit-touch-callout: none }
+.dv-hold { position: relative; width: 100%; height: 58px; border-radius: 20px; font-weight: 600; font-size: 17px; overflow: hidden; -webkit-touch-callout: none }
 .dv-hold.deep { background: color-mix(in srgb, var(--night) 82%, transparent) }
-.dv-hold.compact { width: auto; height: 48px; padding: 0 22px !important; border-radius: 14px; font-size: 15px }
+.dv-hold.compact { width: auto; height: 48px; padding: 0 22px !important; border-radius: 16px; font-size: 15px }
 .dv-fill { position: absolute; inset: 0; background: color-mix(in srgb, currentColor 22%, transparent); transform: scaleX(0); transform-origin: left; border-radius: inherit;
   transition: transform 200ms var(--ease-out) }  /* let go early: the fill retracts */
 .dv-hold.holding .dv-fill { transform: scaleX(1); transition: transform var(--d-hold) linear }
@@ -450,14 +450,14 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .map-pic-tint img { width: 100%; height: 100%; display: block; filter: var(--map-filter) }
 .map-pic-tint::after { content: ""; position: absolute; inset: 0; background: var(--map-tint); mix-blend-mode: color }
 /* the page scrolls; shut, the sheet reaches down to 12 px above the tab bar, and its end stops there too */
-.glass.profile-sheet { margin: 166px 8px 0; border-radius: 22px; padding: 20px; min-height: calc(100dvh - var(--sbh) - 52px - 166px - 98px - var(--safe-b)) }
+.glass.profile-sheet { margin: 166px 8px 0; border-radius: 26px; padding: 20px; min-height: calc(100dvh - var(--sbh) - 52px - 166px - 98px - var(--safe-b)) }
 .ph.profile.docked { padding-bottom: calc(var(--safe-b) + 98px) }
 
 /* Admin: the mockup's cards and rows */
-.glass.admin-card { border-radius: 14px; padding: 16px 18px; margin: 10px 16px 0 }
+.glass.admin-card { border-radius: 16px; padding: 16px 18px; margin: 10px 16px 0 }
 .admin-sec { display: block; padding: 20px 24px 4px; margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-stretch: 115% }
-.ph .admin-note { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--fill); color: var(--ink); font-size: 15px }
-.ph .note-box { margin: 8px 16px 0; padding: 12px 14px; border-radius: 10px; background: var(--fill); font-size: 14px; color: var(--ink-2) }
+.ph .admin-note { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--fill); color: var(--ink); font-size: 15px }
+.ph .note-box { margin: 8px 16px 0; padding: 12px 14px; border-radius: 12px; background: var(--fill); font-size: 14px; color: var(--ink-2) }
 .ph > .rows, .ph > section > .rows, .ph > div > .rows:not(.glass) { padding-left: 24px; padding-right: 24px }
 .ph .glass.profile-sheet > .rows { padding-left: 0; padding-right: 0 }
 .rows > .admin-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap }
@@ -485,7 +485,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .chart { margin: 0 }
 .chart-key { display: flex; gap: 14px; margin-top: 8px } .chart-key span { display: inline-flex; gap: 6px; align-items: center }
 .chart-plot { position: relative; padding-top: 34px }
-.chart-pill { position: absolute; top: 0; transform: translateX(-50%); display: flex; align-items: baseline; gap: 8px; padding: 4px 12px; border-radius: 10px;
+.chart-pill { position: absolute; top: 0; transform: translateX(-50%); display: flex; align-items: baseline; gap: 8px; padding: 4px 12px; border-radius: 12px;
   white-space: nowrap; pointer-events: none; color: var(--ink); background: color-mix(in srgb, var(--deep) 85%, transparent);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent), 0 6px 18px rgba(0,0,0,.35) }
 .chart-pill strong { font-size: 15px; font-weight: 700; letter-spacing: -.02em } .chart-pill strong b { font-weight: inherit }
@@ -497,7 +497,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 /* ---- motion: one moving highlight per control, exits along the entrance path (apple-design) ---- */
 /* dock: the lit tab's pill slides tab to tab; a CSS transition re-targets from where it is, so taps mid-slide redirect it */
 .dock { position: fixed }
-.dock-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); border-radius: 28px; pointer-events: none;
+.dock-pill { position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc((100% - 10px) / 5); border-radius: 33px; pointer-events: none;
   background: var(--fill-2); transform: translateX(calc(var(--i, 0) * 100%));
   transition: transform .5s var(--spring-bounce), opacity .2s ease-out; will-change: transform }
 .dock-pill.off { opacity: 0 }
@@ -505,7 +505,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .dock .tab { position: relative; z-index: 1 }
 /* segmented controls: the thumb slides to the chosen option */
 .seg { position: relative }
-.seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: 9px; pointer-events: none;
+.seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: 11px; pointer-events: none;
   background: var(--ink); transform: translateX(calc(var(--i, 0) * 100%));
   transition: transform .46s var(--spring-bounce); will-change: transform }
 .seg > button { position: relative; z-index: 1 }
@@ -536,13 +536,13 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 @media (prefers-reduced-transparency: reduce) { .rs-foot { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--night); -webkit-mask-image: none; mask-image: none } }
 .ph.sl .bento[hidden] { display: none }
 /* dock: squarer; shrinks to icons only while the screen's content is in use */
-.dock { border-radius: 18px; transition: height .35s var(--spring), max-width .35s var(--spring), bottom .35s var(--spring) }
-.dock .tab, .dock-pill { border-radius: 13px }
+.dock { border-radius: 21px; transition: height .35s var(--spring), max-width .35s var(--spring), bottom .35s var(--spring) }
+.dock .tab, .dock-pill { border-radius: 16px }
 .dock .tab { transition: font-size .25s var(--ease-out), gap .25s var(--ease-out), color var(--d-state) var(--ease-out) }
 .dock .tab.go { transition: width .35s var(--spring), height .35s var(--spring) }
 .dock.mini { height: 52px; max-width: 240px; bottom: calc(12px + var(--safe-b)) }
 .dock.mini .tab { font-size: 0; gap: 0 }
-.dock.mini .tab.go { width: 42px; height: 42px; border-radius: 13px }
+.dock.mini .tab.go { width: 42px; height: 42px; border-radius: 16px }
 @media (prefers-reduced-motion: reduce) { .dock, .dock .tab, .dock .tab.go { transition: none } }
 /* Explore, as in a maps app: floating search and chips over the map, a preview card, a full-screen search page */
 .xp-top { position: relative; z-index: 2; padding: 6px 16px 0; display: grid; gap: 10px }
@@ -557,11 +557,12 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .xp-find { position: fixed; inset: 0; z-index: 40; background: var(--night); display: flex; flex-direction: column; animation: ph-fade .18s var(--ease-out) both }
 .xp-find-top { padding: 6px 16px 10px }
 .xp-find-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px calc(24px + var(--safe-b)) }
-.xp-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--fill); color: var(--ink-2) }
+.xp-ic { width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; background: var(--fill); color: var(--ink-2) }
 @media (prefers-reduced-motion: reduce) { .glass.xp-card, .xp-find { animation: none } }
 /* Nested corners: an element near its container's edge gets inner radius = outer radius - gap.
    Cards with buttons at the foot (.has-act) put them --in from the edges. */
-.has-act { --cr: 18px; --pad: 16px; --in: 12px; border-radius: var(--cr) !important; padding: var(--pad) var(--pad) var(--in) !important }
+.has-act { --cr: 21px; --pad: 16px; --in: 12px; border-radius: var(--cr) !important; padding: var(--pad) var(--pad) var(--in) !important }
 .has-act > .act { margin: 14px calc(var(--in) - var(--pad)) 0 !important; width: auto; display: flex; gap: var(--in) }
 .has-act > .act .solid { flex: 1; width: auto }
 .has-act > .act.solid, .has-act > .act .solid { border-radius: calc(var(--cr) - var(--in)); height: 46px }
+.rs-foot .solid { border-radius: 20px }
