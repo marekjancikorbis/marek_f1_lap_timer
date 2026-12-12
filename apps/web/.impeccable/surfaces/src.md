@@ -7,7 +7,7 @@ related_targets: []
 
 # Surface: Purple Sector app (all screens)
 
-Mode: operate. Mobile-first PWA + Android; phone portrait first, the delta-only drive screen landscape. The shipped app follows this contract; mockups of every screen are in `design/livery/index.html`, rules and tokens in `DESIGN.md`.
+Mode: operate. Mobile-first PWA + Android; phone portrait first, the delta-only drive screen landscape. The shipped app follows this contract; copies of every screen as it is now are in `design/redesigns/current/`, rules and tokens in `DESIGN.md`.
 
 Audience and job: drivers timing themselves on tracks and closed roads; glance-only in the car, review/compare/post in the paddock. Constraints: PRODUCT.md sector colour semantics, never pure white or black, English UI, no fabricated users or stats.
 

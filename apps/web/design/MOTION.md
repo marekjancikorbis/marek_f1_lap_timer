@@ -1,6 +1,6 @@
 # Motion spec: Telemetry design
 
-Applies to the Telemetry port (`design/redesigns/src/telemetry.html`) in `apps/web/src`.
+Applies to the Telemetry port (`design/redesigns/src/telemetry.html`, now in git tag `designs-before-current`) in `apps/web/src`.
 Sources: the `apple-design` skill (WWDC *Designing Fluid Interfaces*), `ui-ux-pro-max` §7 Animation,
 §2 Touch, §3 Performance, plus what the app already does. Most of the motion system already exists in
 `src/styles/tiles.css` (springs, screen entrance, press states) and `src/lib/pullSheet.ts` (gesture sheets).

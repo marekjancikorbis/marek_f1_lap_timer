@@ -77,7 +77,7 @@ Most lap timers know a fixed list of circuits. Purple Sector times **any road yo
 
 <p align="center"><img src="docs/readme/social.webp" alt="Home feed, profile, notifications and settings with the theme picker" width="100%"></p>
 
-<sub>Screens are from the design mockups in <code>apps/web/design/redesigns</code> (the <b>Telemetry</b> design, Mono theme), which the app is built from 1:1. The route is the real Ecce Homo hill-climb road out of Šternberk; the drivers and times are sample data.</sub>
+<sub>Screens are from the earlier design mockups (the <b>Telemetry</b> design, Mono theme; git tag <code>designs-before-current</code>), which the app was built from 1:1. The route is the real Ecce Homo hill-climb road out of Šternberk; the drivers and times are sample data.</sub>
 
 ---
 
@@ -227,7 +227,7 @@ Pick one in Settings. Sector colours stay the same in every theme, because purpl
 
 <p align="center"><img src="docs/readme/themes.webp" alt="The home screen in seven themes: Mono, Navy & red, Teal & mint, Lavender & lime, Red & yellow, Indigo and Green" width="100%"></p>
 
-The themes are generated from the mockup palettes (`apps/web/design/redesigns/tools/app_themes.py`) and applied before first paint, so there is no flash of the wrong colours.
+The themes are generated from the mockup palettes (`apps/web/design/redesigns/tools/app_themes.py`, in git tag `designs-before-current`) and applied before first paint, so there is no flash of the wrong colours.
 
 ---
 

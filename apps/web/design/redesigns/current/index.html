@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Current app</title>
+<style>
+/* Every screen of the app as it is now: static copies (HTML + the app's CSS, maps as images), to redesign from. */
+:root { --bg: #eceef3; --fg: #141826; --mute: #4c5468; --rule: #d4d8e2; --font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0d0f15; --fg: #eef0f6; --mute: #a2a9bb; --rule: #252a36; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0d0f15; --fg: #eef0f6; --mute: #a2a9bb; --rule: #252a36; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); margin: 0 }
+main { max-width: 1200px; margin: 0 auto; padding: 40px 16px 64px }
+h1 { font-size: clamp(28px, 5vw, 40px); letter-spacing: -.03em; margin: 0 }
+p { color: var(--mute); margin: 8px 0 28px; max-width: 64ch }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(234px, 1fr)); gap: 28px 20px }
+figure { margin: 0; display: grid; gap: 8px; justify-items: center }
+.ph { display: block; width: 234px; height: 506px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px var(--rule), 0 10px 30px -12px rgba(0,0,0,.4) }
+.ph iframe { width: 390px; height: 844px; border: 0; transform: scale(.6); transform-origin: 0 0; pointer-events: none }
+figcaption a { color: inherit; font-weight: 600; text-decoration: none }
+figure > a:focus-visible .ph, figcaption a:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Current app</h1>
+  <p>Every screen of the app as it is now, copied from the running app with the sample data. Each screen is its own HTML file in <code>screens/</code> with the app&rsquo;s CSS inside, so it can be edited directly. Maps are images. Open a screen to see it full size; links between screens work.</p>
+  <div class="grid">
+    <figure><a href="screens/sign-in.html" aria-label="Open Sign in"><span class="ph"><iframe src="screens/sign-in.html" title="Sign in" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/sign-in.html">Sign in</a></figcaption></figure>
+    <figure><a href="screens/home.html" aria-label="Open Home"><span class="ph"><iframe src="screens/home.html" title="Home" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/home.html">Home</a></figcaption></figure>
+    <figure><a href="screens/home-search.html" aria-label="Open Home · searching"><span class="ph"><iframe src="screens/home-search.html" title="Home · searching" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/home-search.html">Home · searching</a></figcaption></figure>
+    <figure><a href="screens/explore.html" aria-label="Open Explore"><span class="ph"><iframe src="screens/explore.html" title="Explore" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/explore.html">Explore</a></figcaption></figure>
+    <figure><a href="screens/explore-search.html" aria-label="Open Explore · search page"><span class="ph"><iframe src="screens/explore-search.html" title="Explore · search page" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/explore-search.html">Explore · search page</a></figcaption></figure>
+    <figure><a href="screens/explore-card.html" aria-label="Open Explore · route card"><span class="ph"><iframe src="screens/explore-card.html" title="Explore · route card" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/explore-card.html">Explore · route card</a></figcaption></figure>
+    <figure><a href="screens/drive.html" aria-label="Open Drive"><span class="ph"><iframe src="screens/drive.html" title="Drive" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/drive.html">Drive</a></figcaption></figure>
+    <figure><a href="screens/predrive.html" aria-label="Open Pre-drive"><span class="ph"><iframe src="screens/predrive.html" title="Pre-drive" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/predrive.html">Pre-drive</a></figcaption></figure>
+    <figure><a href="screens/times.html" aria-label="Open Times"><span class="ph"><iframe src="screens/times.html" title="Times" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/times.html">Times</a></figcaption></figure>
+    <figure><a href="screens/my-routes.html" aria-label="Open Times · My routes"><span class="ph"><iframe src="screens/my-routes.html" title="Times · My routes" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/my-routes.html">Times · My routes</a></figcaption></figure>
+    <figure><a href="screens/route.html" aria-label="Open Route"><span class="ph"><iframe src="screens/route.html" title="Route" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/route.html">Route</a></figcaption></figure>
+    <figure><a href="screens/route-history.html" aria-label="Open Route · your laps"><span class="ph"><iframe src="screens/route-history.html" title="Route · your laps" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/route-history.html">Route · your laps</a></figcaption></figure>
+    <figure><a href="screens/route-new.html" aria-label="Open New route"><span class="ph"><iframe src="screens/route-new.html" title="New route" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/route-new.html">New route</a></figcaption></figure>
+    <figure><a href="screens/run.html" aria-label="Open Run summary"><span class="ph"><iframe src="screens/run.html" title="Run summary" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/run.html">Run summary</a></figcaption></figure>
+    <figure><a href="screens/lap.html" aria-label="Open Lap"><span class="ph"><iframe src="screens/lap.html" title="Lap" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/lap.html">Lap</a></figcaption></figure>
+    <figure><a href="screens/compare.html" aria-label="Open Compare"><span class="ph"><iframe src="screens/compare.html" title="Compare" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/compare.html">Compare</a></figcaption></figure>
+    <figure><a href="screens/profile.html" aria-label="Open Your profile"><span class="ph"><iframe src="screens/profile.html" title="Your profile" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/profile.html">Your profile</a></figcaption></figure>
+    <figure><a href="screens/user.html" aria-label="Open Driver profile"><span class="ph"><iframe src="screens/user.html" title="Driver profile" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/user.html">Driver profile</a></figcaption></figure>
+    <figure><a href="screens/followers.html" aria-label="Open Followers"><span class="ph"><iframe src="screens/followers.html" title="Followers" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/followers.html">Followers</a></figcaption></figure>
+    <figure><a href="screens/notifications.html" aria-label="Open Notifications"><span class="ph"><iframe src="screens/notifications.html" title="Notifications" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/notifications.html">Notifications</a></figcaption></figure>
+    <figure><a href="screens/settings.html" aria-label="Open Settings"><span class="ph"><iframe src="screens/settings.html" title="Settings" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="screens/settings.html">Settings</a></figcaption></figure>
+  </div>
+</main>
+</body>
+</html>

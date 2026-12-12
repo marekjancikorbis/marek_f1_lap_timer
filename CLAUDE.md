@@ -11,8 +11,8 @@ Read before changing behaviour:
 - `apps/web/PRODUCT.md`: users, the in-car vs paddock moments, design rules.
 - `PERFORMANCE_PLAN.md`: performance work done and measured.
 - `RACING_PLAN.md`: planned in-person racing (live gap between two cars); not built yet.
-- `apps/web/DESIGN.md`: the Livery visual design (rules and tokens). Mockups of every screen are in
-  `apps/web/design/livery/index.html`; the previous blue design is git tag `design-blue-v1`.
+- `apps/web/DESIGN.md`: the visual design (rules and tokens). Every screen as it is now:
+  `apps/web/design/redesigns/current/` (static HTML copies of every screen as the app is now, the base for the next design; open `index.html`). The git tag `designs-before-current` has the older mockups (Livery, Glass, Tiles, Glass tiles, Telemetry) and their build tools; the blue design is git tag `design-blue-v1`.
 
 Commands (repo root): `npm test` (timing engine), `npm run test:rules` (Firestore rules, needs
 Java 11+), `npm run build`, `npm run dev`. Typecheck: `npx tsc --noEmit -p apps/web`.
