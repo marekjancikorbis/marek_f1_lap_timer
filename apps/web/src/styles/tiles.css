@@ -566,3 +566,5 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .has-act > .act .solid { flex: 1; width: auto }
 .has-act > .act.solid, .has-act > .act .solid { border-radius: calc(var(--cr) - var(--in)); height: 46px }
 .rs-foot .solid { border-radius: 20px }
+/* The home-course cards: a touch more air above the label */
+.has-act.hot { padding-top: calc(var(--pad) + 2px) !important }

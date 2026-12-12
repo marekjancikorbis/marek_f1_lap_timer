@@ -187,7 +187,7 @@ export function Feed() {
             <Link
               to={`/r/${home.route.id}`}
               aria-label={`${home.route.name}, route`}
-              style={{ position: 'absolute', right: 24, top: 50, width: 78, height: 122, display: 'grid', placeItems: 'center', color: 'var(--on-go)', opacity: 0.9 }}
+              style={{ position: 'absolute', right: 16, top: 40, width: 78, height: 100, display: 'grid', placeItems: 'center', color: 'var(--on-go)', opacity: 0.9 }}
             >
               <RouteGlyph route={home.route} strokeWidth={56} style={{ maxWidth: '100%', maxHeight: '100%' }} />
             </Link>
