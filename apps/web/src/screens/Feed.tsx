@@ -153,7 +153,7 @@ export function Feed() {
         <Link to={`/u/${profile.username}`} aria-label="Your profile" style={{ flex: 'none', display: 'grid' }}>
           <Avatar name={profile.username} hue={profile.avatarHue} uid={profile.id} size={44} />
         </Link>
-        <label className="glass field" style={{ height: 44, flex: 1, minWidth: 0, color: 'var(--ink-2)' }}>
+        <label className="glass field" style={{ height: 44, flex: 1, minWidth: 0, borderRadius: 999, color: 'var(--ink-2)' }}>
           <I n="search" size={18} />
           <span className="visually-hidden">Search routes and drivers</span>
           <input type="search" placeholder="Routes and drivers" value={q} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
