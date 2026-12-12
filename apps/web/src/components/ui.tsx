@@ -132,26 +132,26 @@ export function TabBar() {
     { to: `/u/${profile.username}`, label: 'Profile', icon: 'user' },
   ];
   const path = useLocation().pathname;
-  // Icons only once the user scrolls down or touches the screen; full again on scrolling up or changing tab.
+  // Icons only from the first scroll or touch on the screen; full again only when the bar itself is touched.
   const [mini, setMini] = useState(false);
   const dockRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    setMini(false);
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y < 8 || y < lastY - 4) setMini(false);
-      else if (y > lastY) setMini(true);
-      lastY = y;
+    let usedAt = 0;
+    const onDown = (e: PointerEvent) => {
+      const onDock = !!dockRef.current?.contains(e.target as Node);
+      if (onDock) usedAt = Date.now();
+      setMini(!onDock);
     };
-    const onDown = (e: PointerEvent) => !dockRef.current?.contains(e.target as Node) && setMini(true);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('pointerdown', onDown, { passive: true });
+    // A tab change scrolls the new screen to the top; that isn't the user scrolling.
+    const onScroll = () => Date.now() - usedAt > 800 && setMini(true);
+    // Capture: also catches scrolling inside sheets and lists, and taps on content that stops propagation.
+    window.addEventListener('pointerdown', onDown, { capture: true, passive: true });
+    window.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointerdown', onDown, { capture: true });
+      window.removeEventListener('scroll', onScroll, { capture: true });
     };
-  }, [path]);
+  }, []);
   const lit = inTimes ? 3 : tabs.findIndex(({ to, end }) => (end ? path === to : path === to || path.startsWith(`${to}/`)));
   return (
     <nav ref={dockRef} className={`glass dock${mini ? ' mini' : ''}`} aria-label="Main" style={{ '--i': lit } as CSSProperties}>

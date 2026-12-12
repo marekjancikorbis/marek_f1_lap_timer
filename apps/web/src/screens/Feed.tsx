@@ -170,7 +170,7 @@ export function Feed() {
       {/* Hidden, not unmounted, so the feed and its scroll loader survive a search. */}
       <div className="bento" hidden={!!q.trim()}>
         {home ? (
-          <div className="glass hot tl w2" style={{ padding: '18px 18px 16px' }}>
+          <div className="glass hot tl w2 has-act">
             <div className="between">
               <span className="k ellipsis">Home course · {home.route.name}</span>
               <span className="k" style={{ flex: 'none' }}>Your best</span>
@@ -191,16 +191,16 @@ export function Feed() {
             >
               <RouteGlyph route={home.route} strokeWidth={56} style={{ maxWidth: '100%', maxHeight: '100%' }} />
             </Link>
-            <Link className="solid inv" style={{ marginTop: 16 }} to={`/drive/${home.route.id}`}>
+            <Link className="solid inv act" to={`/drive/${home.route.id}`}>
               <I n="flag" sm />
               Drive
             </Link>
           </div>
         ) : (
-          <div className="glass hot tl w2" style={{ padding: '18px 18px 16px' }}>
+          <div className="glass hot tl w2 has-act">
             <div className="k">Your home course</div>
             <div className="h1" style={{ marginTop: 12 }}>Pick the route you drive most</div>
-            <Link className="solid inv" style={{ marginTop: 16 }} to="/explore">
+            <Link className="solid inv act" to="/explore">
               Find a route
             </Link>
           </div>
@@ -249,10 +249,10 @@ export function Feed() {
             <div className="glass tl w2 skeleton" style={{ height: 150 }} />
           </>
         ) : follows && follows.length === 0 ? (
-          <div className="glass tl w2">
+          <div className="glass tl w2 has-act">
             <div className="k">Following</div>
             <p className="sub" style={{ marginTop: 8, color: 'var(--ink)' }}>Follow drivers and their posted laps show up here, ready to race against.</p>
-            <Link className="solid" style={{ height: 46, marginTop: 12 }} to="/explore">
+            <Link className="solid act" style={{ height: 46 }} to="/explore">
               Find drivers
             </Link>
           </div>
@@ -268,7 +268,7 @@ export function Feed() {
               const mine = pbs[p.routeId];
               const gap = mine != null && p.userId !== profile.id ? mine - p.totalMs : null;
               return (
-                <div key={p.id} className="glass tl w2" style={{ padding: '14px 16px' }}>
+                <div key={p.id} className="glass tl w2 has-act">
                   <div style={{ position: 'relative', minWidth: 0, paddingRight: route ? 86 : 0 }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '40px 1fr', gap: 12, alignItems: 'center' }}>
                       <Link to={`/u/${p.username}`} aria-label={p.username}>
@@ -300,7 +300,7 @@ export function Feed() {
                       </Link>
                     )}
                   </div>
-                  <Link className="solid" style={{ height: 46, marginTop: 12 }} to={`/drive/${p.routeId}?ref=post:${p.id}`}>
+                  <Link className="solid act" style={{ height: 46 }} to={`/drive/${p.routeId}?ref=post:${p.id}`}>
                     <I n="flag" sm />
                     Race
                   </Link>

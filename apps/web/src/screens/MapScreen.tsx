@@ -345,7 +345,7 @@ export default function MapScreen({ visible = true }: { visible?: boolean }) {
       </div>
 
       {picked && (
-        <section className="glass xp-card" aria-label={`${picked.name}, route`}>
+        <section className="glass xp-card has-act" aria-label={`${picked.name}, route`}>
           <div style={{ display: 'grid', gridTemplateColumns: '64px 1fr auto', gap: 14, alignItems: 'center' }}>
             <RouteGlyph route={picked} strokeWidth={56} style={{ width: 64, height: 48 }} />
             <div style={{ minWidth: 0 }}>
@@ -365,12 +365,12 @@ export default function MapScreen({ visible = true }: { visible?: boolean }) {
               <RecordCell routeId={picked.id} acc={!!picked.official} />
             </div>
           )}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 14 }}>
+          <div className="act">
             <Link className="solid" style={{ height: 46 }} to={`/drive/${picked.id}`}>
               <I n="flag" sm />
               Drive
             </Link>
-            <Link className="solid sec" style={{ height: 46 }} to={`/r/${picked.id}`}>
+            <Link className="solid quiet" style={{ height: 46 }} to={`/r/${picked.id}`}>
               Details
             </Link>
           </div>

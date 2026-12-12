@@ -57,7 +57,7 @@ export default function DriveLauncher() {
       </div>
       {lead ? (
         <div style={{ padding: '18px 16px 0' }}>
-          <div className="glass hot card" style={{ borderRadius: 17, padding: 20 }}>
+          <div className="glass hot card has-act">
             <div className="between">
               <span className="k">{lead.id === home?.id ? 'Home course' : 'Last driven'}</span>
               <span className="k">{formatDistance(lead.lengthM)}</span>
@@ -67,7 +67,7 @@ export default function DriveLauncher() {
               <span className="t t2">{recent.get(lead.id)?.pb != null ? formatLap(recent.get(lead.id)!.pb) : 'Not driven'}</span>
               <RouteGlyph route={lead} strokeWidth={56} style={{ width: 76, height: 52, flex: 'none' }} />
             </div>
-            <Link className="solid inv" style={{ marginTop: 18 }} to={`/drive/${lead.id}`}>
+            <Link className="solid inv act" to={`/drive/${lead.id}`}>
               <I n="flag" sm />
               Drive
             </Link>

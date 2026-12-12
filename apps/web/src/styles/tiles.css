@@ -220,7 +220,7 @@ svg.i.sm { width: 18px; height: 18px }
 .ph .field input::placeholder, .ph .field::placeholder { color: var(--ink-2) }
 .ph .field:focus-within, .ph .field:focus { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 40%, transparent) }
 .seg { height: 44px; border-radius: 13px; padding: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr }
-.seg > * { display: grid; place-items: center; border-radius: 11px; font-size: 14px; font-weight: 650; color: var(--ink-2); transition: background-color .2s, color .2s }
+.seg > * { display: grid; place-items: center; border-radius: 9px; font-size: 14px; font-weight: 650; color: var(--ink-2); transition: background-color .2s, color .2s }
 .seg > .on { background: var(--ink); color: var(--night) }
 .bar { display: grid; grid-template-columns: 26px 1fr 64px; align-items: center; gap: 10px }
 .bar i { height: 10px; border-radius: 5px; justify-self: end }
@@ -231,7 +231,7 @@ svg.i.sm { width: 18px; height: 18px }
 
 /* ---------- Home: the bento of glass tiles ---------- */
 .ph.sl .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px }
-.ph.sl .tl { border-radius: 17px; padding: 16px; position: relative; min-width: 0; display: block }
+.ph.sl .tl { border-radius: 18px; padding: 16px; position: relative; min-width: 0; display: block }
 .ph.sl .w2 { grid-column: span 2 }
 .ph.sl .top-r { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 8px 20px 20px }
 .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; align-items: end; height: 44px; margin-top: 12px }
@@ -505,7 +505,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .dock .tab { position: relative; z-index: 1 }
 /* segmented controls: the thumb slides to the chosen option */
 .seg { position: relative }
-.seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: 11px; pointer-events: none;
+.seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc((100% - 8px) / var(--n, 2)); border-radius: 9px; pointer-events: none;
   background: var(--ink); transform: translateX(calc(var(--i, 0) * 100%));
   transition: transform .46s var(--spring-bounce); will-change: transform }
 .seg > button { position: relative; z-index: 1 }
@@ -530,7 +530,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .glass.xs, .glass.rs { contain: layout paint style; will-change: transform }
 /* The route's Drive button stays at the foot of the screen while the sheet (padded for it) slides under it.
    Its strip is frosted and fades in from the top: what passes under it fades out (a scroll edge, no divider). */
-.rs-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 30px 20px 20px;
+.rs-foot { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 30px 8px 8px;
   background: color-mix(in srgb, var(--sheet) 55%, transparent); -webkit-backdrop-filter: blur(10px) saturate(1.5); backdrop-filter: blur(10px) saturate(1.5);
   -webkit-mask-image: linear-gradient(transparent, #000 30px); mask-image: linear-gradient(transparent, #000 30px) }
 @media (prefers-reduced-transparency: reduce) { .rs-foot { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--night); -webkit-mask-image: none; mask-image: none } }
@@ -542,9 +542,8 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .dock .tab.go { transition: width .35s var(--spring), height .35s var(--spring) }
 .dock.mini { height: 52px; max-width: 240px; bottom: calc(12px + var(--safe-b)) }
 .dock.mini .tab { font-size: 0; gap: 0 }
-.dock.mini .tab.go { width: 42px; height: 42px; border-radius: 11px }
+.dock.mini .tab.go { width: 42px; height: 42px; border-radius: 13px }
 @media (prefers-reduced-motion: reduce) { .dock, .dock .tab, .dock .tab.go { transition: none } }
-.solid.sec { background: var(--fill-2); color: var(--ink) }
 /* Explore, as in a maps app: floating search and chips over the map, a preview card, a full-screen search page */
 .xp-top { position: relative; z-index: 2; padding: 6px 16px 0; display: grid; gap: 10px }
 .ph .xp-bar { color: var(--ink-2); text-align: left; box-shadow: 0 6px 20px -8px rgba(0,0,0,.5) }
@@ -552,7 +551,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .xp-chips::-webkit-scrollbar { display: none }
 .xp-chips .chip { height: 36px; flex: none }
 .xp-chips .chip[aria-pressed="true"] { background: var(--ink); color: var(--night) }
-.glass.xp-card { position: absolute; left: 12px; right: 12px; max-width: 536px; margin: 0 auto; bottom: calc(98px + var(--safe-b)); z-index: 2; border-radius: 18px; padding: 14px 16px 16px;
+.glass.xp-card { position: absolute; left: 12px; right: 12px; max-width: 536px; margin: 0 auto; bottom: calc(98px + var(--safe-b)); z-index: 2;
   animation: xp-up .32s var(--spring) both }
 @keyframes xp-up { from { transform: translateY(16px); opacity: 0 } }
 .xp-find { position: fixed; inset: 0; z-index: 40; background: var(--night); display: flex; flex-direction: column; animation: ph-fade .18s var(--ease-out) both }
@@ -560,3 +559,9 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .xp-find-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px calc(24px + var(--safe-b)) }
 .xp-ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--fill); color: var(--ink-2) }
 @media (prefers-reduced-motion: reduce) { .glass.xp-card, .xp-find { animation: none } }
+/* Nested corners: an element near its container's edge gets inner radius = outer radius - gap.
+   Cards with buttons at the foot (.has-act) put them --in from the edges. */
+.has-act { --cr: 18px; --pad: 16px; --in: 6px; border-radius: var(--cr) !important; padding: var(--pad) var(--pad) var(--in) !important }
+.has-act > .act { margin: 14px calc(var(--in) - var(--pad)) 0 !important; width: auto; display: flex; gap: var(--in) }
+.has-act > .act .solid { flex: 1; width: auto }
+.has-act > .act.solid, .has-act > .act .solid { border-radius: calc(var(--cr) - var(--in)) }
