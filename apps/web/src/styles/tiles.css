@@ -258,15 +258,11 @@ svg.i.sm { width: 18px; height: 18px }
     calc(50% + var(--r) * .6 * sin(var(--orbit) * 2)) calc(50% + var(--r) * .6 * cos(var(--orbit))),
     calc(50% + var(--r) * cos(var(--orbit))) calc(50% + var(--r) * sin(var(--orbit))),
     calc(50% - var(--r) * cos(var(--orbit))) calc(50% + var(--r) * sin(var(--orbit) * 2)),
-    0 0;
-  animation: orbit 16s linear infinite }
+    0 0 }
 .ph.sl::after, .ph.soft::after { content: ""; position: fixed; inset: 0; z-index: -4; pointer-events: none;
   background: linear-gradient(var(--hair) 1px, transparent 1px) 0 0 / 100% 26px, linear-gradient(90deg, var(--hair) 1px, transparent 1px) 0 0 / 26px 100%;
   opacity: .5; -webkit-mask-image: radial-gradient(120% 70% at 50% 0%, #000, transparent 75%); mask-image: radial-gradient(120% 70% at 50% 0%, #000, transparent 75%) }
-@keyframes orbit { to { --orbit: 360deg } }
-@media (prefers-reduced-motion: reduce) { .ph.sl::before, .ph.soft::before { animation: none } }
-/* it repaints a full-screen layer every frame: never while driving, nor under a map that hides it */
-html:has(.dv) :is(.ph.sl, .ph.soft)::before, .ph:has(> .map)::before { animation-play-state: paused }
+/* The blobs stay still: animating them repainted the whole screen and re-blurred every glass panel each frame (lag on phones). */
 
 /* ---------- motion (apple-design): a screen materializes as it arrives, never blocking input ---------- */
 /* backwards, not both: a finished animation left filling makes its element a backdrop root, which strips the frost off every glass panel inside it */
@@ -568,3 +564,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .rs-foot .solid { border-radius: 20px }
 /* The home-course cards: a touch more air above the label */
 .has-act.hot { padding-top: calc(var(--pad) + 2px) !important }
+/* Speed: cards on the still backdrop skip the live blur (it re-ran on every scroll frame and the blurred backdrop
+   looked the same); a slightly denser fill stands in for it. The dock, sheets and panels over maps keep their frost. */
+.ph:is(.sl, .soft):not(:has(> .map)) .glass:not(.sheet, .deep, .dock) { -webkit-backdrop-filter: none; backdrop-filter: none }
+.ph:is(.sl, .soft):not(:has(> .map)) .glass:not(.sheet, .deep, .dock, .hot, .tint-p, .tint-g, .tint-y, .clear, .lo) { background: color-mix(in srgb, var(--sheet) 72%, rgb(255 255 255 / .09)) }
