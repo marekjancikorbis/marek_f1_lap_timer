@@ -42,3 +42,9 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 );
+
+// Map screens wait on the 1.9 MB map library the first time one opens: fetch and compile it once the start is done.
+window.addEventListener('load', () => {
+  const warm = () => void import('./components/MapView').catch(() => {});
+  window.setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 4000 }) : warm()), 1500);
+});

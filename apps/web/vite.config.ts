@@ -56,6 +56,8 @@ export default defineConfig({
         // Libraries in their own chunks keep their file names across deploys, so an update
         // re-downloads only the app code. mapbox-gl stays with the lazy map screen.
         manualChunks(id) {
+          // Vite's lazy-import helper otherwise lands in the first lazy chunk (the 5 MB photo check), which every start then preloads.
+          if (id.includes('vite/preload-helper')) return 'react';
           if (/node_modules\/(@firebase|firebase|idb)\//.test(id)) return 'firebase';
           if (/node_modules\/(react|react-dom|scheduler|react-router|react-router-dom|@remix-run)\//.test(id)) return 'react';
           if (/node_modules\/(@tensorflow|nsfwjs|seedrandom|long)\//.test(id) || /src\/lib\/photoCheck/.test(id)) return 'photo-check';
