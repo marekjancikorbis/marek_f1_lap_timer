@@ -45,6 +45,15 @@ createRoot(document.getElementById('root')!).render(
 
 // Map screens wait on the 1.9 MB map library the first time one opens: fetch and compile it once the start is done.
 window.addEventListener('load', () => {
-  const warm = () => void import('./components/MapView').catch(() => {});
+  // The tab screens too, so a tab change never waits on fetching and compiling its code.
+  const warm = () =>
+    void Promise.all([
+      import('./components/MapView'),
+      import('./screens/MapScreen'),
+      import('./screens/DriveLauncher'),
+      import('./screens/MyRoutes'),
+      import('./screens/UserPage'),
+      import('./screens/Feed'),
+    ]).catch(() => {});
   window.setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(warm, { timeout: 4000 }) : warm()), 1500);
 });

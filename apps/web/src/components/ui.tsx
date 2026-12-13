@@ -135,6 +135,8 @@ export function TabBar() {
   // Icons only from the first scroll or touch on the screen; full again only when the bar itself is touched.
   const [mini, setMini] = useState(false);
   const dockRef = useRef<HTMLElement>(null);
+  const wasMini = useRef(false); // the grow pop only after a shrink, not when the bar first appears
+  if (mini) wasMini.current = true;
   useEffect(() => {
     let usedAt = 0;
     const onDown = (e: PointerEvent) => {
@@ -154,7 +156,7 @@ export function TabBar() {
   }, []);
   const lit = inTimes ? 3 : tabs.findIndex(({ to, end }) => (end ? path === to : path === to || path.startsWith(`${to}/`)));
   return (
-    <nav ref={dockRef} className={`glass dock${mini ? ' mini' : ''}`} aria-label="Main" style={{ '--i': lit } as CSSProperties}>
+    <nav ref={dockRef} className={`glass dock${mini ? ' mini' : wasMini.current ? ' grow' : ''}`} aria-label="Main" style={{ '--i': lit } as CSSProperties}>
       {/* The lit tab's pill slides from tab to tab (Drive has its own button, so none there). */}
       <span className={`dock-pill${lit < 0 || lit === 2 ? ' off' : ''}`} aria-hidden="true" />
       {tabs.map(({ to, label, icon, end }) => (

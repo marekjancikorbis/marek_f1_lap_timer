@@ -532,10 +532,15 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 @media (prefers-reduced-transparency: reduce) { .rs-foot { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--night); -webkit-mask-image: none; mask-image: none } }
 .ph.sl .bento[hidden] { display: none }
 /* dock: squarer; shrinks to icons only while the screen's content is in use */
-.dock { border-radius: 21px; transition: height .35s var(--spring), max-width .35s var(--spring), bottom .35s var(--spring) }
+/* The size changes in one step and a short scale pop sells it: animating height/width/text size re-laid-out and
+   re-blurred the frosted bar every frame, right while the next screen was opening (lag on tab changes). */
+.dock { border-radius: 21px }
+.dock.mini { animation: dock-shrink .28s var(--spring) }
+.dock.grow { animation: dock-grow .3s var(--spring) }
+@keyframes dock-shrink { from { transform: scale(1.06, 1.08) } }
+@keyframes dock-grow { from { transform: scale(.94, .9) } }
+@media (prefers-reduced-motion: reduce) { .dock.mini, .dock.grow { animation: none } }
 .dock .tab, .dock-pill { border-radius: 16px }
-.dock .tab { transition: font-size .25s var(--ease-out), gap .25s var(--ease-out), color var(--d-state) var(--ease-out) }
-.dock .tab.go { transition: width .35s var(--spring), height .35s var(--spring) }
 .dock.mini { height: 52px; max-width: 240px; bottom: calc(12px + var(--safe-b)) }
 .dock.mini .tab { font-size: 0; gap: 0 }
 .dock.mini .tab.go { width: 42px; height: 42px; border-radius: 16px }
