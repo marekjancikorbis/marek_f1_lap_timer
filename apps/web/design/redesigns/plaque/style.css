@@ -1,0 +1,113 @@
+/* Purple Sector, Plaque design.
+   Lap records are engraved: on trophies, on the brass plates screwed to their bases, on the board
+   at the paddock office. Here every time is cut into brushed steel. A posted lap is engraved
+   (deep, roman, dark); a private one is only scribed (italic, lighter) until you post it.
+   Sector colours are enamel filled into the cut, always beside an engraved S1/S2/S3.
+   Brass is the one warm spot and it always means you. Blued steel is what you press. */
+@import url(fonts/fonts.css);
+:root {
+  --steel: #c3c6ca; --steel-hi: #d2d4d7; --steel-lo: #aeb2b7;
+  --cut: #17191d; --cut-2: #353941; --scribe: #4a4f57;
+  --lip: rgba(255,255,255,.5);           /* the light lower edge of a cut */
+  --blue: #232a36; --blue-2: #313a4a; --on-blue: #e6e8eb;
+  --brass: #c79e40; --brass-hi: #e0bd66; --brass-lo: #a37c26;
+  --red: #a8131d;
+  --p: #9d5cff; --g: #1fd27a; --y: #ffbe1a;   /* sector colours, fixed in every design */
+  --serif: "EB Garamond", Garamond, "Times New Roman", serif;
+}
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100%; background: var(--steel) }
+body { margin: 0; min-height: 100vh; font: 400 18px/1.4 var(--serif); color: var(--cut); background: var(--steel) url(grain.png) 0 0/512px 256px; text-shadow: 0 1px 0 var(--lip); font-variant-numeric: lining-nums tabular-nums }
+a { color: inherit }
+button { font: inherit; color: inherit }
+:focus-visible { outline: 3px solid var(--cut); outline-offset: 3px }
+p { margin: 0 }
+.screen { position: relative; min-height: 100vh; padding: 24px 22px 116px; overflow: hidden }
+.screen.no-nav { padding-bottom: 28px }
+
+/* engraved type */
+.eng { font-weight: 600; text-transform: uppercase; letter-spacing: .16em }
+.sc { font-variant-caps: all-small-caps; font-weight: 600; letter-spacing: .1em; font-size: 19px; line-height: 1.1 }
+.it { font-style: italic }
+.time { font-weight: 700; letter-spacing: -.01em; line-height: .95 }
+.t0 { font-size: 112px } .t1 { font-size: 72px } .t2 { font-size: 50px } .t3 { font-size: 34px } .t4 { font-size: 24px }
+.mute { color: var(--cut-2) }
+.scribed { color: var(--scribe); font-style: italic; font-weight: 400 }
+.sm { font-size: 16px }
+.center { text-align: center }
+.b { font-weight: 700 }
+.red { color: var(--red) }
+.row { display: flex; align-items: center; gap: 12px }
+.sp { justify-content: space-between }
+.base { align-items: baseline }
+.grow { flex: 1; min-width: 0 }
+
+/* a groove cut across the steel */
+.groove { height: 3px; margin: 20px 0; background: linear-gradient(#6b7078 0 1px, #8f939a 1px 2px, #eceef0 2px 3px); border: 0 }
+.groove.dbl { height: 7px; background: linear-gradient(#6b7078 0 1px, #8f939a 1px 2px, #eceef0 2px 3px, transparent 3px 4px, #6b7078 4px 5px, #8f939a 5px 6px, #eceef0 6px 7px) }
+
+/* a plate fixed to the steel, with its engraved border line */
+.plate { position: relative; background: var(--steel-hi) url(grain.png) 0 0/512px 256px; border-radius: 2px; padding: 20px 20px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(23,25,29,.22), 0 1px 0 rgba(23,25,29,.28), 0 3px 6px -3px rgba(23,25,29,.35) }
+.plate::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(23,25,29,.5); box-shadow: 0 1px 0 var(--lip), inset 0 1px 0 var(--lip); pointer-events: none; border-radius: 1px }
+.plate.brass { background: linear-gradient(178deg, var(--brass-hi), var(--brass) 55%, var(--brass-lo)); text-shadow: 0 1px 0 rgba(255,236,190,.45) }
+.plate.brass::before { border-color: rgba(23,25,29,.45) }
+.plate.flat::before { display: none }
+
+/* enamel: colour filled into a cut, with its label engraved beside it */
+.en { display: inline-flex; align-items: center; gap: 8px; padding: 2px 9px 3px; border-radius: 2px; background: var(--ec); color: var(--cut); font-weight: 700; text-shadow: none;
+  box-shadow: inset 0 2px 2px rgba(23,25,29,.35), inset 0 -1px 0 rgba(255,255,255,.4), 0 1px 0 var(--lip) }
+.en.p { --ec: var(--p) } .en.g { --ec: var(--g) } .en.y { --ec: var(--y) }
+.en.bar { display: block; height: 10px; padding: 0 }
+.sk { font-weight: 700; font-variant-caps: all-small-caps; letter-spacing: .08em; font-size: 20px }
+.sline { display: grid; grid-template-columns: 2.4em 1fr auto; align-items: center; gap: 12px; min-height: 50px; border-bottom: 1px solid rgba(23,25,29,.35); box-shadow: 0 1px 0 var(--lip) }
+
+/* controls: blued steel to press, engraved outline for the second choice */
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 54px; width: 100%; padding: 0 20px; border: 0; border-radius: 3px; cursor: pointer; text-decoration: none;
+  background: linear-gradient(180deg, var(--blue-2), var(--blue)); color: var(--on-blue); font: 600 19px/1 var(--serif); letter-spacing: .12em; text-transform: uppercase; text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 0 var(--lip), 0 2px 4px -1px rgba(23,25,29,.45) }
+.btn:active { background: var(--blue); transform: translateY(1px) }
+.btn.o { background: transparent; color: var(--cut); text-shadow: 0 1px 0 var(--lip); box-shadow: inset 0 0 0 2px var(--cut-2), 0 1px 0 var(--lip) }
+.btn.o:active { background: rgba(23,25,29,.06) }
+.btn.sm { min-height: 44px; width: auto; font-size: 16px; padding: 0 14px }
+.btn.red { background: transparent; color: var(--red); box-shadow: inset 0 0 0 2px var(--red) }
+.btns { display: grid; gap: 10px } .btns.two { grid-template-columns: 1fr 1fr }
+.btns.two .btn { font-size: 17px; letter-spacing: .08em; padding: 0 10px }
+.knob { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; border: 0; cursor: pointer; text-decoration: none; flex: none; color: var(--cut);
+  background: radial-gradient(circle at 50% 35%, var(--steel-hi), var(--steel-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 0 rgba(23,25,29,.35), 0 2px 5px -2px rgba(23,25,29,.5) }
+.knob:active { background: var(--steel-lo) }
+.slot { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; border-radius: 3px; text-decoration: none; background: rgba(23,25,29,.07);
+  box-shadow: inset 0 2px 3px rgba(23,25,29,.3), inset 0 -1px 0 rgba(255,255,255,.5), 0 1px 0 var(--lip) }
+.slot span, .slot input::placeholder { color: var(--scribe); font-style: italic }
+.slot input { flex: 1; min-width: 0; border: 0; background: transparent; font: 400 18px var(--serif); color: var(--cut); height: 100%; outline: 0 }
+.slot:focus-within { box-shadow: inset 0 2px 3px rgba(23,25,29,.3), 0 0 0 3px var(--cut) }
+.field { display: grid; gap: 6px }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; gap: 4px; border-radius: 4px; background: rgba(23,25,29,.08); box-shadow: inset 0 2px 3px rgba(23,25,29,.28), 0 1px 0 var(--lip) }
+.seg button { min-height: 44px; border: 0; border-radius: 2px; background: transparent; cursor: pointer; font: 600 17px var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; color: var(--cut-2) }
+.seg [aria-pressed="true"] { background: var(--steel-hi); color: var(--cut); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 1px 2px rgba(23,25,29,.4) }
+.stepper { display: flex; align-items: center; gap: 6px }
+.stepper output { min-width: 64px; text-align: center; font-weight: 700; font-size: 24px }
+.roundel { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; flex: none; font-weight: 600; letter-spacing: .06em; font-size: 16px;
+  box-shadow: inset 0 0 0 2px var(--cut-2), inset 0 1px 0 2px rgba(255,255,255,.3), 0 1px 0 var(--lip) }
+.roundel.brass { background: linear-gradient(178deg, var(--brass-hi), var(--brass)); text-shadow: 0 1px 0 rgba(255,236,190,.45) }
+.tag { display: inline-block; padding: 0 8px 1px; border-radius: 2px; font-size: 15px; font-variant-caps: all-small-caps; letter-spacing: .1em; font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--cut-2) }
+
+/* the gap rule: an engraved scale in seconds; the rival sits on 0, the brass pointer is you */
+.rule { position: relative; height: 64px; margin: 8px 0 0 }
+.rule svg { width: 100%; height: 100%; overflow: visible }
+.rule text { font-family: var(--serif); font-weight: 600 }
+
+/* the bed of the map: etched lines on steel */
+.map { position: relative; margin: 0 -22px; background-repeat: no-repeat; background-size: 100% auto; overflow: hidden }
+.map > svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.map svg text { font-family: var(--serif) }
+
+/* the bar at the bottom: blued steel with engraved labels; brass marks where you are */
+.dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; gap: 2px;
+  padding: 8px 8px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, var(--blue-2), var(--blue)); box-shadow: 0 -1px 0 rgba(23,25,29,.6), 0 -2px 0 rgba(255,255,255,.35) }
+.dock a { display: grid; justify-items: center; gap: 2px; min-height: 56px; align-content: center; text-decoration: none; color: #c9ced6; text-shadow: none; font: 600 15px/1 var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; border-radius: 3px }
+.dock a[aria-current] { color: var(--brass-hi); box-shadow: inset 0 -3px 0 var(--brass) }
+.dock a.go { width: 60px; height: 60px; border-radius: 50%; justify-self: center; color: var(--cut); background: radial-gradient(circle at 50% 30%, var(--brass-hi), var(--brass) 60%, var(--brass-lo)); box-shadow: inset 0 1px 0 rgba(255,240,200,.6), 0 2px 6px -1px rgba(0,0,0,.6); margin-top: -18px }
+.dock a:focus-visible { outline: 3px solid var(--on-blue); outline-offset: 2px }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
