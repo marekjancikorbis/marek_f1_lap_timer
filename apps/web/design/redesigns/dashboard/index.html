@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard redesign</title>
+<style>
+/* Every screen of the app as it is now: static copies (HTML + the app's CSS, maps as images), to redesign from. */
+:root { --bg: #eceef3; --fg: #141826; --mute: #4c5468; --rule: #d4d8e2; --font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0d0f15; --fg: #eef0f6; --mute: #a2a9bb; --rule: #252a36; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0d0f15; --fg: #eef0f6; --mute: #a2a9bb; --rule: #252a36; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); margin: 0 }
+main { max-width: 1200px; margin: 0 auto; padding: 40px 16px 64px }
+h1 { font-size: clamp(28px, 5vw, 40px); letter-spacing: -.03em; margin: 0 }
+p { color: var(--mute); margin: 8px 0 28px; max-width: 64ch }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 36px 20px }
+figure { margin: 0; display: grid; gap: 8px; justify-items: center }
+.ph { display: block; width: 234px; height: 506px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px var(--rule), 0 10px 30px -12px rgba(0,0,0,.4) }
+.ph iframe { width: 390px; height: 844px; border: 0; transform: scale(.6); transform-origin: 0 0; pointer-events: none }
+figcaption { display: grid; gap: 4px; max-width: 260px } figcaption a { color: inherit; font-weight: 600; text-decoration: none } figcaption span { color: var(--mute); font-size: 14px }
+figure > a:focus-visible .ph, figcaption a:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dashboard redesign</h1>
+  <p>Five new layouts for Home. Same app CSS, colours, type and glass as the live app (<a href="../current/screens/home.html" style="color:inherit">current Home</a>); only the layout and what leads changes. Sample data is the same as in Current app.</p>
+  <div class="grid">
+    <figure><a href="a-ladder.html" aria-label="Open Gap ladder"><span class="ph"><iframe src="a-ladder.html" title="Gap ladder" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="a-ladder.html">Gap ladder</a><span>Your home course as a time axis: everyone’s best laps placed by how far apart they are, you highlighted, Drive under it. Other routes shrink to two rows.</span></figcaption></figure>
+    <figure><a href="b-target.html" aria-label="Open Next to beat"><span class="ph"><iframe src="b-target.html" title="Next to beat" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="b-target.html">Next to beat</a><span>One goal at a time: the gap to the next driver ahead, the three steps up to the record, and a Race button aimed at that lap. New laps from people you follow become a scrollable strip.</span></figcaption></figure>
+    <figure><a href="c-routes.html" aria-label="Open Route carousel"><span class="ph"><iframe src="c-routes.html" title="Route carousel" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="c-routes.html">Route carousel</a><span>Each route you drive is a big card with its shape; swipe between them. Below, the times on the route in view, you pinned in your place.</span></figcaption></figure>
+    <figure><a href="d-timeline.html" aria-label="Open Timeline"><span class="ph"><iframe src="d-timeline.html" title="Timeline" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="d-timeline.html">Timeline</a><span>The week first, then everything since you last looked on one dated rail. Your home course and Drive stay pinned above the tab bar.</span></figcaption></figure>
+    <figure><a href="e-sheet.html" aria-label="Open Thumb sheet"><span class="ph"><iframe src="e-sheet.html" title="Thumb sheet" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="e-sheet.html">Thumb sheet</a><span>A quiet hero with your time, and everything else in one sheet: search, notifications and filters move down to where the thumb is.</span></figcaption></figure>
+  </div>
+</main>
+</body>
+</html>
