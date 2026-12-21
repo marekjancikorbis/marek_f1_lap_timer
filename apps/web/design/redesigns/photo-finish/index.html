@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo finish</title>
+<style>
+:root { --bg: #eceef3; --fg: #141826; --mute: #4c5468; --rule: #d4d8e2; --font: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", sans-serif }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0d0f15; --fg: #eef0f6; --mute: #a2a9bb; --rule: #252a36; color-scheme: dark } }
+:root[data-theme="dark"] { --bg: #0d0f15; --fg: #eef0f6; --mute: #a2a9bb; --rule: #252a36; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 16px/1.45 var(--font); margin: 0 }
+main { max-width: 1200px; margin: 0 auto; padding: 40px 16px 64px }
+h1 { font-size: clamp(28px, 5vw, 40px); letter-spacing: -.03em; margin: 0 }
+p { color: var(--mute); margin: 8px 0 28px; max-width: 64ch }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 36px 20px }
+figure { margin: 0; display: grid; gap: 8px; justify-items: center }
+.ph { display: block; width: 234px; height: 506px; border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px var(--rule), 0 10px 30px -12px rgba(0,0,0,.4) }
+.ph iframe { width: 390px; height: 844px; border: 0; transform: scale(.6); transform-origin: 0 0; pointer-events: none }
+figcaption { display: grid; gap: 4px; max-width: 260px } figcaption a { color: inherit; font-weight: 600; text-decoration: none } figcaption span { color: var(--mute); font-size: 14px }
+figure > a:focus-visible .ph, figcaption a:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px }
+</style>
+</head>
+<body>
+<main>
+  <h1>Photo finish</h1>
+  <p>Your home course’s finish line, frozen as the fastest driver crosses it. Everyone else sits as far back as their time gap. Tap a driver to pick who you race; the button follows. Replay finish runs the last seconds in real time. Laps from other routes are a short list below.</p>
+  <div class="grid">
+    <figure><a href="home.html" aria-label="Open Home"><span class="ph"><iframe src="home.html" title="Home" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="home.html">Home</a><span>Opens on the next driver ahead of you, so the first button is the race you most likely want.</span></figcaption></figure>
+    <figure><a href="home.html#new" aria-label="Open First day"><span class="ph"><iframe src="home.html#new" title="First day" loading="lazy" tabindex="-1"></iframe></span></a><figcaption><a href="home.html#new">First day</a><span>No home course and nobody followed yet: the same page, asking for a route.</span></figcaption></figure>
+  </div>
+</main>
+</body>
+</html>

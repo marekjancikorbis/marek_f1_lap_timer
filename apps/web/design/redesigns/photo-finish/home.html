@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#141416">
+<title>Photo finish: Home</title>
+<style>
+@font-face { font-family: Archivo; src: url(../current/fonts/archivo-latin-ext-wdth-normal.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; unicode-range: U+0100-02BA, U+1E00-1E9F }
+@font-face { font-family: Archivo; src: url(../current/fonts/archivo-latin-wdth-normal.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; unicode-range: U+0000-00FF, U+2000-206F, U+2212 }
+/* The app's Mono theme tokens (src/styles/themes.css), so the other themes can drop in */
+:root { --night: #141416; --tile: #1e1e21; --ink: #f4f4f5; --ink-2: rgba(244,244,245,.7); --go: #f2f2f3; --on-go: #111113; --s-p: #9d5cff; --s-g: #1fd27a; --s-y: #ffbe1a;
+  --fill: color-mix(in srgb, var(--ink) 9%, transparent); --hair: color-mix(in srgb, var(--ink) 13%, transparent); color-scheme: dark }
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+body { background: var(--night); color: var(--ink); font: 15px/1.35 Archivo, system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent }
+main { max-width: 560px; margin: auto; padding: calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 112px); overflow-x: clip }
+a { color: inherit; text-decoration: none }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 12px }
+.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none }
+
+header { display: flex; align-items: center; gap: 4px; padding: 0 10px 0 20px }
+header > a:not(.ib) { flex: 1; min-width: 0; padding: 4px 0 }
+h1 { font-size: 21px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+header small, .lap small { display: block; font-size: 13px; color: var(--ink-2) }
+.ib { position: relative; width: 44px; height: 44px; display: grid; place-items: center }
+.ib.new::after { content: ""; position: absolute; top: 9px; right: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--go); box-shadow: 0 0 0 3px var(--night) }
+
+.best { padding: 18px 20px 0 }
+.best strong { display: block; font-size: min(25.5vw, 142px); line-height: .86; font-weight: 800; font-stretch: 66%; letter-spacing: -.035em; margin-left: -.03em }
+.best p { margin-top: 12px; color: var(--ink-2) }
+
+/* The finish: everything sits in the svg's 390 x 250 space, cars in % of it */
+.finish { position: relative; aspect-ratio: 390 / 250; margin-top: 2px }
+.finish > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none }
+.kerb { stroke: color-mix(in srgb, var(--ink) 42%, var(--night)); stroke-width: 61 }
+.road { stroke: #29292d; stroke-width: 58 }
+.car { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; display: grid; place-items: center; touch-action: manipulation }
+.car i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #111113; font: 800 14px/1 Archivo; transition: box-shadow .2s, transform .2s }
+.car[aria-pressed=true] i { box-shadow: 0 0 0 3px var(--night), 0 0 0 6px var(--ink) }
+.car:active i { transform: scale(.94) }
+.car span { position: absolute; top: calc(50% + var(--ny)); left: calc(50% + var(--nx)); transform: translate(-50%, -50%); text-align: center; font-size: 13px; line-height: 1.25; white-space: nowrap; color: var(--ink-2); transition: opacity .15s }
+.car[aria-pressed=true] span { color: var(--ink); font-weight: 650 }
+.car b { display: block; font-weight: 700 }
+.up { color: var(--s-y) } .down { color: var(--s-g) }
+.run .car span { opacity: 0 }
+.replay { position: absolute; left: 12px; top: 6px; height: 44px; padding: 0 8px; display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px }
+.replay .i { width: 18px; height: 18px }
+
+.target { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center; padding: 10px 20px 0; min-height: 74px }
+.target a:first-child { min-width: 0 }
+.target b { display: block; font-size: 17px; font-weight: 650; letter-spacing: -.01em; line-height: 1.25 }
+.target small { font-size: 13px; color: var(--ink-2) }
+.cta { height: 54px; padding: 0 20px; border-radius: 17px; background: var(--go); color: var(--on-go); font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; gap: 9px; white-space: nowrap }
+.cta .i { width: 18px; height: 18px }
+.cta:active { transform: scale(.98) }
+
+h2 { font-size: 17px; font-weight: 700; letter-spacing: -.01em; padding: 30px 20px 4px }
+ul { list-style: none; padding: 0 8px 0 20px }
+li { display: flex; align-items: center }
+li + li { border-top: 1px solid var(--hair) }
+.lap { flex: 1; min-width: 0; min-height: 66px; display: grid; grid-template-columns: 38px 1fr auto; gap: 14px; align-items: center }
+.lap svg { width: 38px; height: 34px; fill: none; stroke: currentColor; stroke-width: 56; stroke-linecap: round; stroke-linejoin: round }
+.lap span { min-width: 0 }
+.lap b { display: block; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.lap strong { font-size: 21px; font-weight: 800; font-stretch: 75%; letter-spacing: -.02em }
+.race { width: 48px; height: 48px; display: grid; place-items: center }
+.more { display: inline-block; margin: 6px 20px; padding: 12px 0; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--ink-2) }
+
+.dock { position: fixed; z-index: 2; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); max-width: 536px; height: 66px; margin: auto; padding: 5px; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center; border-radius: 21px; background: var(--tile); box-shadow: 0 0 0 1px var(--hair), 0 0 0 40px var(--night); clip-path: inset(-10px -40px -40px) }
+.dock a { height: 56px; border-radius: 16px; display: grid; place-content: center; justify-items: center; gap: 4px; font-size: 11px; font-weight: 650; color: var(--ink-2) }
+.dock [aria-current] { background: var(--fill); color: var(--ink) }
+.dock .go { justify-self: center; width: 56px; background: var(--go); color: var(--on-go) }
+
+/* First day: same page before there is a home course */
+.first { padding: 18px 20px 0 }
+.first strong { display: block; font-size: 40px; line-height: 1; font-weight: 800; font-stretch: 78%; letter-spacing: -.03em; text-wrap: balance }
+.first p { margin-top: 12px; color: var(--ink-2); max-width: 38ch }
+.wide { margin: 10px 20px 0 }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <a href="../current/screens/route.html" data-day><h1>Ecce Homo hill-climb</h1><small>Home course, 3.42 km</small></a>
+    <a href="../current/screens/explore.html" data-new hidden><h1>Purple Sector</h1></a>
+    <a class="ib" href="../current/screens/home-search.html" aria-label="Search routes and drivers"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></a>
+    <a class="ib new" href="../current/screens/notifications.html" aria-label="Notifications, 2 new" data-day><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></a>
+    <a class="ib" href="../current/screens/notifications.html" aria-label="Notifications" data-new hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg></a>
+  </header>
+
+  <div class="best" data-day><strong>2:14.830</strong><p>Your best, 3rd on this route</p></div>
+  <div class="first" data-new hidden><strong>Pick the route you drive most</strong><p>It becomes your home course. Your best lap and the drivers around you show up here.</p></div>
+
+  <section class="finish" aria-label="Finish line: gaps between you and the drivers you follow">
+    <!-- A drawn bend. In the app: the last stretch of the route's own points, gaps spaced along it by time. -->
+    <svg viewBox="0 0 390 250" aria-hidden="true">
+      <path class="kerb" d="M-190 182C-40 182 60 170 150 130S290 74 460 78"/>
+      <path class="road" d="M-190 182C-40 182 60 170 150 130S290 74 460 78"/>
+      <g id="line"></g>
+    </svg>
+    <button class="replay" data-day><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span>Replay finish</span></button>
+    <div data-day>
+      <button class="car" data-id="petra" aria-pressed="false"><i style="background:oklch(.86 .07 20)">PR</i><span>petra_r<b class="up">+3.36</b></span></button>
+      <button class="car" data-id="jan" aria-pressed="false"><i style="background:oklch(.86 .07 175)">JK</i><span>jan.k<b class="up">+0.93</b></span></button>
+      <button class="car" data-id="you" aria-pressed="false"><i style="background:oklch(.86 .07 120)">PE</i><span>You</span></button>
+      <button class="car" data-id="ondra" aria-pressed="false"><i style="background:oklch(.86 .07 222)">OM</i><span>ondra_m<b class="down">−1.38</b></span></button>
+    </div>
+  </section>
+
+  <div class="target" data-day><a href="../current/screens/lap.html" aria-live="polite"><b></b><small></small></a><a class="cta" href="../current/screens/predrive.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h12l-2 4 2 4H5"/></svg><span></span></a></div>
+  <a class="cta wide" href="../current/screens/explore.html" data-new hidden>Find a route</a>
+
+  <section data-day>
+    <h2>New on other routes</h2>
+    <ul><li><a class="lap" href="../current/screens/lap.html"><svg viewBox="0 0 1000 1000" aria-hidden="true"><path d="M939 500L938 492L938 483L937 475L937 467L937 459L936 450L935 442L934 434L932 426L931 418L930 409L928 401L926 393L924 385L922 377L920 369L918 361L916 353L913 346L910 338L907 330L904 322L901 315L898 307L894 300L891 292L887 285L883 277L880 270L875 263L871 256L867 249L862 242L858 235L854 228L848 221L843 215L838 208L833 202L828 195L823 189L817 183L811 177L806 171L800 165L794 159L788 153L782 148L775 143L769 137L763 132L756 127L750 122L743 117L736 113L729 108L722 103L715 99L708 95L700 91L693 88L686 84L679 80L671 77L663 74L656 70L648 67L640 64L632 62L624 59L616 57L608 55L601 53L593 50L584 49L576 47L568 46L560 45L552 43L544 42L535 42L527 41L519 41L511 40L502 40L494 40L486 41L477 41L469 42L461 42L453 43L445 44L436 45L428 47L420 48L412 49L404 51L396 54L388 56L380 58L372 60L364 63L356 66L349 69L341 72L333 75L326 78L318 81L311 85L304 89L296 93L289 97L282 101L275 105L268 110L261 115L254 119M254 119L247 124L241 129L234 134L228 140L222 145L215 150L209 156L203 161L197 167L192 173L186 179L180 185L175 191L169 198L164 204L159 211L154 217L149 224L144 231L140 238L136 245L131 252L127 259L122 266L118 273L115 280L111 288L108 295L104 303L100 310L97 318L94 326L92 333L89 341L86 349L83 357L81 365L79 373L77 381L75 389L73 397L71 405L69 413L68 421L67 429L66 438L64 446L63 454L63 462L63 470L62 479L62 487L61 495L61 504L62 512L62 520L63 528L63 537L63 545L64 553L66 561L67 569L68 578L69 586L70 594L72 602L74 610L76 618L78 626L81 634L83 642L85 650L88 658L91 665L94 673L97 681L100 689L103 696L107 704L111 711L114 718L118 726L122 733L126 740L131 747L135 754L139 761L144 768L148 775L154 782L159 788L164 795L169 801L174 808L179 814L185 820L191 826L197 832L202 838L208 844L215 849L221 854L227 860L233 865L240 870L246 875L253 880L260 885L267 889L274 894L281 898L288 902L295 906L303 910L310 914L317 918L325 922M325 922L332 925L340 928L348 931L355 934L363 937L371 939L379 942L387 944L395 946L403 948L411 950L419 952L427 953L435 954L443 956L452 957L460 958L468 958L476 959L485 959L493 960L501 960L509 960L518 959L526 959L534 958L542 958L551 957L559 955L567 954L575 953L583 951L591 950L599 948L607 945L615 943L623 941L631 939L639 936L647 933L654 930L662 927L670 924L678 921L685 917L692 913L699 909L707 905L714 901L721 897L728 892L735 888L742 883L749 878L755 874L762 869L768 863L775 858L781 853L787 847L793 842L799 836L805 830L811 824L816 818L822 812L828 806L833 799L838 793L843 786L848 780L853 773L857 766L862 759L866 752L871 745L875 738L879 731L883 724L887 716L890 709L894 701L897 694L901 686L904 679L907 671L910 663L912 655L915 648L918 640L920 632L922 624L924 616L926 608L928 600L930 592L931 583L932 575L933 567L935 559L936 551L937 542L937 534L937 526L938 518L938 509L939 501L939 500"/></svg><span><b>Autodrom Most</b><small>jan.k, 11 Dec</small></span><strong>1:38.902</strong></a><a class="race" href="../current/screens/predrive.html" aria-label="Race jan.k on Autodrom Most"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h12l-2 4 2 4H5"/></svg></a></li><li><a class="lap" href="../current/screens/lap.html"><svg viewBox="0 0 1000 999.9999999999999" aria-hidden="true"><path d="M945 500L942 467L940 434L933 401L925 369L915 337L903 307L888 277L871 248L853 221L832 195L810 170L785 148L761 126L733 109L705 91L674 77L644 64L612 55L580 47L547 43L514 40L481 40L448 43L415 48L383 56L352 66L321 79L291 93L290 94M290 94L262 112L234 130L209 152L185 175L164 200L142 226L125 254L108 282L95 313L82 343L73 375L65 407L60 440L57 473L55 506L58 539L61 572L68 604L75 637L87 668L99 698L115 728L132 756L151 783L172 809L194 833L219 855L244 876L246 877M246 877L274 895L302 912L333 925L363 938L395 946L428 954L461 957L494 960L527 958L560 956L592 949L624 941L655 930L686 917L715 902L743 884L770 865L795 843L819 820L840 794L861 769L878 740L895 712L907 681L920 650L928 618L936 586L940 553L941 551"/></svg><span><b>Kart Vysoké Mýto</b><small>ondra_m, 10 Dec</small></span><strong>48.115</strong></a><a class="race" href="../current/screens/predrive.html" aria-label="Race ondra_m on Kart Vysoké Mýto"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h12l-2 4 2 4H5"/></svg></a></li></ul>
+    <a class="more" href="../current/screens/explore-search.html">Find drivers to follow</a>
+  </section>
+  <section data-new hidden>
+    <h2>Drivers you follow</h2>
+    <p style="padding:0 20px;color:var(--ink-2)">Follow someone and their posted laps show up here, ready to race.</p>
+    <a class="more" href="../current/screens/explore-search.html">Find drivers to follow</a>
+  </section>
+</main>
+<nav class="dock" aria-label="Main">
+  <a href="home.html" aria-current="page"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
+  <a href="../current/screens/explore.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14"/></svg>Explore</a>
+  <a class="go" href="../current/screens/drive.html" aria-label="Drive"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h12l-2 4 2 4H5"/></svg></a>
+  <a href="../current/screens/times.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5M12 2.5V6"/></svg>Times</a>
+  <a href="../current/screens/profile.html"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</a>
+</nav>
+<script>
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)];
+const YOU = 134.83;
+const laps = {
+  petra: { t: 131.47, title: 'petra_r is 3.36 s ahead', sub: '2:11.470, route record, 12 Dec', cta: 'Race petra_r' },
+  jan: { t: 133.9, title: 'jan.k is 0.93 s ahead', sub: '2:13.900, next one to beat', cta: 'Race jan.k' },
+  you: { t: YOU, title: 'Beat your own best', sub: '2:14.830', cta: 'Race yourself' },
+  ondra: { t: 136.21, title: 'ondra_m is 1.38 s behind', sub: '2:16.210, 9 Dec', cta: 'Race ondra_m' },
+};
+const road = $('.road'), cars = all('.car'), len = road.getTotalLength();
+const times = Object.values(laps).map(l => l.t), first = Math.min(...times), last = Math.max(...times);
+const atX = x => { let a = 0, b = len; while (b - a > .2) { const m = (a + b) / 2; road.getPointAtLength(m).x < x ? a = m : b = m } return a };
+const line = atX(346), px = (line - atX(38)) / (last - first); // road length per second: last car always fits
+
+// now = seconds since the first car crossed the line
+function place(now) {
+  for (const c of cars) {
+    const at = line + (now - (laps[c.dataset.id].t - first)) * px, p = road.getPointAtLength(at);
+    c.style.left = p.x / 3.9 + '%'; c.style.top = p.y / 2.5 + '%';
+    // the label sits off the road's lower edge, square to it
+    const q = road.getPointAtLength(at + 1), turn = Math.atan2(q.y - p.y, q.x - p.x);
+    c.style.setProperty('--nx', -Math.sin(turn) * 56 + 'px'); c.style.setProperty('--ny', Math.cos(turn) * 56 + 'px');
+    c.style.visibility = at < 0 || at >= len ? 'hidden' : '';
+  }
+}
+function pick(id) {
+  cars.forEach(c => c.setAttribute('aria-pressed', c.dataset.id === id));
+  const l = laps[id];
+  $('.target b').textContent = l.title; $('.target small').textContent = l.sub; $('.target .cta span').textContent = l.cta;
+}
+cars.forEach(c => c.onclick = () => pick(c.dataset.id));
+
+// Chequered line across the road, square to it
+const a = road.getPointAtLength(line - 1), b = road.getPointAtLength(line + 1);
+$('#line').setAttribute('transform', `translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI})`);
+$('#line').innerHTML = Array.from({ length: 16 }, (_, i) => `<rect x="${i % 2 * 7.25 - 7.25}" y="${(i >> 1) * 7.25 - 29}" width="7.25" height="7.25" fill="${(i + (i >> 1)) % 2 ? '#141416' : '#f4f4f5'}"/>`).join('');
+
+// Replay: the last cars home in real time, then back to the picture
+const replay = $('.replay'), label = replay.lastElementChild;
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) replay.hidden = true;
+replay.onclick = () => {
+  if ($('.finish.run')) return;
+  $('.finish').classList.add('run');
+  const t0 = performance.now(), end = last - first + .8;
+  requestAnimationFrame(function step(ts) {
+    const now = (ts - t0) / 1000 - 1.2;
+    if (now > end) { $('.finish').classList.remove('run'); label.textContent = 'Replay finish'; return place(0) }
+    place(now); label.textContent = '+' + Math.min(last - first, Math.max(0, now)).toFixed(2);
+    requestAnimationFrame(step);
+  });
+};
+place(0); pick('jan');
+
+// home.html#new shows the first-day state
+const day = () => { const n = location.hash === '#new'; all('[data-new]').forEach(e => e.hidden = !n); all('[data-day]').forEach(e => e.hidden = n || (e === replay && matchMedia('(prefers-reduced-motion: reduce)').matches)); };
+addEventListener('hashchange', day); day();
+</script>
+</body>
+</html>
