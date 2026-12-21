@@ -5249,7 +5249,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
   color: var(--ink); background: color-mix(in srgb, #ff5a5f 70%, transparent) !important; animation: ph-fade var(--d-fast) var(--ease-out) both; z-index: 5 }
 .dv-lights { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 320px }
 .dv-lights span { width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 12%, transparent); transition: background-color .08s, box-shadow .08s }
-.dv-lights span.on { background: #ff3b30; box-shadow: 0 0 18px #ff3b30 }
+.dv-lights span.on { background: #ff3b30; }
 .dv-hold { position: relative; width: 100%; height: 58px; border-radius: 20px; font-weight: 600; font-size: 17px; overflow: hidden; -webkit-touch-callout: none }
 .dv-hold.deep { background: color-mix(in srgb, var(--night) 82%, transparent) }
 .dv-hold.compact { width: auto; height: 48px; padding: 0 22px !important; border-radius: 16px; font-size: 15px }
