@@ -2005,7 +2005,6 @@ input[type='range'] {
 
 .lights span.on {
   background: radial-gradient(circle at 40% 35%, #ff6b6f, var(--red) 60%);
-  box-shadow: 0 0 24px rgba(255, 60, 66, 0.6);
 }
 
 .countdown-num {
