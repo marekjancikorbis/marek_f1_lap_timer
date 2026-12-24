@@ -217,6 +217,15 @@ export function Feed() {
   const card = (p: Post) => <PostCard key={p.id} post={p} route={routes.get(p.routeId)} mine={p.userId === profile.id ? undefined : (pbs[p.routeId] ?? null)} record={isRecord(p)} round={round} />;
   const standings = home && home.board.length > 0 && <Standings home={home} me={profile.id} />;
 
+  // The header is clear at the top of the page and frosted once laps scroll under it.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 4);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const [q, setQ] = useState('');
   const [unread, setUnread] = useState(0);
   useEffect(() => {
@@ -227,7 +236,7 @@ export function Feed() {
     <main className="ph sl docked">
       <div className="sb" />
       <h1 className="visually-hidden">Purple Sector</h1>
-      <div className="top-r">
+      <div className={`top-r${scrolled ? ' on' : ''}`}>
         <Link to={`/u/${profile.username}`} aria-label="Your profile" style={{ flex: 'none', display: 'grid' }}>
           <Avatar name={profile.username} hue={profile.avatarHue} uid={profile.id} size={44} />
         </Link>

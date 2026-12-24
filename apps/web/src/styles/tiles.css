@@ -233,9 +233,10 @@ svg.i.sm { width: 18px; height: 18px }
 .ph.sl .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px }
 .ph.sl .tl { border-radius: 21px; padding: 10px; position: relative; min-width: 0; display: block }
 .ph.sl .w2 { grid-column: span 2 }
-/* Stays on top, frosted like the cards (the rule at the end of this file); solid for reduced transparency. */
+/* Stays on top: clear at the top of the page, frosted like the cards once scrolled (.on, the rule at the end of this file); solid then for reduced transparency. */
 .ph.sl .top-r { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: calc(var(--safe-t) + 8px) 20px 10px;
-  position: sticky; top: 0; margin: calc(-1 * var(--sbh)) 0 12px; z-index: 5; background: var(--sea) }
+  position: sticky; top: 0; margin: calc(-1 * var(--sbh)) 0 12px; z-index: 5; transition: background-color var(--d-state) var(--ease-out) }
+.ph.sl .top-r.on { background: var(--sea) }
 /* Home, from the "Map and standings" design (design/redesigns/standings): cards with a little more air than .tl */
 .ph.sl .tl.hm { padding: 14px }
 .hm-nm { display: grid; min-width: 0 } .hm-nm b { font-weight: 650 }
@@ -639,5 +640,5 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
 .ph:is(.sl, .soft):not(:has(> .map)) .glass:not(.sheet, .deep, .dock, .hot, .tint-p, .tint-g, .tint-y, .clear, .lo) { background: color-mix(in srgb, var(--sheet) 72%, rgb(255 255 255 / .09)) }
 /* Home and Times: the cards are frosted like the tab bar (the owner's call over the speed rule above). */
 @media not (prefers-reduced-transparency: reduce) {
-  .ph.sl .top-r, .ph:is(.sl, .frost):not(:has(> .map)) .glass:is(.tl, .card):not(.sheet, .deep) { background: var(--g3); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8) }
+  .ph.sl .top-r.on, .ph:is(.sl, .frost):not(:has(> .map)) .glass:is(.tl, .card):not(.sheet, .deep) { background: var(--g3); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8) }
 }
