@@ -14,8 +14,9 @@ export default defineConfig({
         name: 'Purple Sector',
         short_name: 'Purple Sector',
         description: 'Lap timing with a live sector delta, for track days and rally events.',
-        theme_color: '#0E1B3D',
-        background_color: '#0E1B3D',
+        // The default theme's page colour: Android paints the start screen and the system bars with these.
+        theme_color: '#121214',
+        background_color: '#121214',
         display: 'standalone',
         // Always upright; the drive screen turns its own content from gravity (Drive.tsx useSideways).
         orientation: 'portrait',

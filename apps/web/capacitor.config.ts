@@ -6,7 +6,7 @@ const config: CapacitorConfig = {
   appId: 'com.marekjancik.purplesector',
   appName: 'Purple Sector',
   webDir: 'dist',
-  backgroundColor: '#0E1B3D',
+  backgroundColor: '#121214',
   // Background GPS: without it Android halts location updates after 5 minutes with the screen off.
   android: { useLegacyBridge: true },
   plugins: {
