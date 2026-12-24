@@ -281,11 +281,10 @@ svg.i.sm { width: 18px; height: 18px }
 .hm-post p { overflow-wrap: anywhere }
 .hm-top { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center }
 .hm-tag { font-size: 14px } .hm-tag:not(.best) { background: var(--fill) }
-.hm-body { display: grid; grid-template-columns: 1fr min(84px, 21.5vw); gap: 14px; align-items: stretch }
+.hm-body { display: grid; grid-template-columns: 1fr min(100px, 25vw); gap: 14px; align-items: stretch }
 .hm-body .hm-stats { margin-top: 12px }
-.hm-loss { color: var(--s-y) } .hm-gain { color: var(--s-g) } .hm-none { font-weight: 600; line-height: 27px }
-.hm-pic { border-radius: 12px; background: var(--fill); display: grid; place-items: center }
-.hm-pic svg { width: 70%; height: 52px }
+.hm-loss { color: var(--s-y) }.hm-pic { border-radius: 12px; background: var(--fill); display: grid; place-items: center }
+.hm-pic svg { width: 80%; height: 68px }
 /* the standings on the home course */
 .ph.sl .tl.hm-stand { padding-bottom: 0 }
 .hm-shead { display: flex; justify-content: space-between; align-items: center; margin-top: -8px }

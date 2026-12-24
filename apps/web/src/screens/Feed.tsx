@@ -48,7 +48,8 @@ export function Feed() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [routes, setRoutes] = useState<Map<string, Route>>(new Map());
-  const [pbs, setPbs] = useState<Record<string, number | null>>({});
+  /** The fastest posted lap of each route in the feed, in ms. */
+  const [records, setRecords] = useState<Map<string, number>>(new Map());
   /** undefined while it loads, null without a home course. */
   const [home, setHome] = useState<Home | null | undefined>(undefined);
   const [people, setPeople] = useState<Profile[]>([]);
@@ -98,7 +99,6 @@ export function Feed() {
         homeId ? getRoute(homeId) : null,
         homeId ? routePosts(homeId, BOARD_POSTS).catch(() => []) : [],
       ]);
-      setPbs(Object.fromEntries(Object.entries(stats).map(([id, st]) => [id, st.pb])));
       const mine = homeId ? stats[homeId] : undefined;
       setHome(route && route.isPublic && !route.hidden ? { route, pb: mine?.pb ?? null, laps: mine?.laps ?? 0, board: leaderboardFrom(top) } : null);
     } catch {
@@ -142,6 +142,19 @@ export function Feed() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [picked, round, toast]);
+
+  useEffect(() => {
+    let live = true;
+    for (const id of new Set([...posts, ...(theirs ?? [])].map((p) => p.routeId))) {
+      routePosts(id, 1).then(
+        ([top]) => live && top && setRecords((prev) => (prev.get(id) === top.totalMs ? prev : new Map(prev).set(id, top.totalMs))),
+        () => undefined, // no record: the card shows only the time
+      );
+    }
+    return () => {
+      live = false;
+    };
+  }, [posts, theirs, round]);
 
   // Live "new laps" pill: watch for posts newer than the top of the feed.
   const newest = posts[0]?.createdAt;
@@ -206,15 +219,11 @@ export function Feed() {
       /* storage blocked: the dot is back next time */
     }
   }
-  /** Still the fastest, as far as the laps loaded here tell. */
-  const isRecord = (p: Post) =>
-    p.isPB &&
-    p.positionAtPost === 1 &&
-    ![...posts, ...(theirs ?? []), ...(home?.board.map((r) => r.post) ?? [])].some((o) => o.routeId === p.routeId && o.totalMs < p.totalMs);
+  const isRecord = (p: Post) => p.totalMs <= (records.get(p.routeId) ?? -1);
 
   const pickedName = people.find((p) => p.id === picked)?.username;
   const shown = picked ? (theirs ?? []) : posts;
-  const card = (p: Post) => <PostCard key={p.id} post={p} route={routes.get(p.routeId)} mine={p.userId === profile.id ? undefined : (pbs[p.routeId] ?? null)} record={isRecord(p)} round={round} />;
+  const card = (p: Post) => <PostCard key={p.id} post={p} route={routes.get(p.routeId)} best={records.get(p.routeId)} round={round} />;
   const standings = home && home.board.length > 0 && <Standings home={home} me={profile.id} />;
 
   // The header is clear at the top of the page and frosted once laps scroll under it.
@@ -452,8 +461,8 @@ function Standings({ home: { route, laps, board }, me }: { home: Home; me: strin
 }
 
 /** One posted lap. mine: your best on its route, null if you haven't driven it, undefined on your own lap. */
-function PostCard({ post: p, route, mine, record, round }: { post: Post; route?: Route; mine: number | null | undefined; record: boolean; round: number }) {
-  const gap = mine != null ? mine - p.totalMs : null;
+function PostCard({ post: p, route, best, round }: { post: Post; route?: Route; best: number | undefined; round: number }) {
+  const record = best != null && p.totalMs <= best;
   return (
     <article className="glass tl w2 hm hm-post">
       <div className="hm-top">
@@ -478,10 +487,10 @@ function PostCard({ post: p, route, mine, record, round }: { post: Post; route?:
               <span className="sub">Time</span>
               <span className="t t3">{formatLap(p.totalMs)}</span>
             </span>
-            {mine !== undefined && (
+            {best != null && !record && (
               <span>
-                <span className="sub">{gap != null ? 'Gap to you' : 'Your lap'}</span>
-                {gap != null ? <span className={`t t3 ${gap > 0 ? 'hm-loss' : 'hm-gain'}`}>{formatDelta(gap)}</span> : <span className="hm-none">Not driven</span>}
+                <span className="sub">To record</span>
+                <span className="t t3 hm-loss">{formatDelta(p.totalMs - best)}</span>
               </span>
             )}
           </span>
