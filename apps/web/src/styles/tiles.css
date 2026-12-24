@@ -262,10 +262,12 @@ svg.i.sm { width: 18px; height: 18px }
 .hm-map .route-map-pic { -webkit-mask-image: linear-gradient(#000 80%, transparent 92%); mask-image: linear-gradient(#000 80%, transparent 92%) }
 .hm-credit { position: absolute; bottom: 1px; left: 14px; font-size: 10px; line-height: 1; color: var(--ink-2) } /* the fade hides the picture's own credit */
 .hm-map .route-map-pic { border-radius: 21px 21px 0 0; background: none }
-.hm-in { padding: 2px 14px 14px }
-.hm-title { font-size: 34px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding-bottom: .1em }
-.hm-course { display: flex; gap: 12px; align-items: center; justify-content: space-between }
-.hm-pile { flex: none; display: flex; align-items: center; min-height: 44px } .hm-pile .av { box-shadow: 0 0 0 2px var(--tile) } .hm-pile .av + .av { margin-left: -5px }
+.hm-in { position: relative; padding: 2px 14px 14px }
+.hm-title { font-size: 34px; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding-bottom: .1em }
+.hm-title .sub { font-weight: 500; letter-spacing: 0; white-space: nowrap }
+.hm-label { position: absolute; top: 12px; right: 14px; font-size: 14px; font-weight: 650; line-height: 1; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .7) }
+/* on the map's faded lower edge, so the name keeps the full width */
+.hm-pile { position: absolute; right: 14px; bottom: calc(100% - 8px); display: flex; align-items: center; min-height: 44px } .hm-pile .av { box-shadow: 0 0 0 2px var(--tile) } .hm-pile .av + .av { margin-left: -5px }
 .hm-stats { display: flex; gap: min(24px, 4.5vw); align-items: flex-end }
 .hm-stats > span { display: grid; gap: 6px }
 .hm-stats .sub { font-size: 13px }

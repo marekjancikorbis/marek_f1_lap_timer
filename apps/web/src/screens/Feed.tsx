@@ -375,21 +375,21 @@ function HomeCourse({ home: { route, pb, board }, me, follows }: { home: Home; m
   return (
     <section className="glass tl w2 hm hm-home" aria-label="Home course">
       <Link className="hm-map" to={`/r/${route.id}`} aria-label={`${route.name}, route`}>
-        <RouteShape route={route} height={140} ticks={false} map />
+        <RouteShape route={route} height={180} ticks={false} map />
+        <span className="hm-label">Home course</span>
         <span className="hm-credit">© Mapbox © OpenStreetMap</span>
       </Link>
       <div className="hm-in">
-        <h2 className="h1 hm-title">{route.name}</h2>
-        <div className="hm-course">
-          <div className="hm-nm sub">Home course · {formatDistance(route.lengthM)}</div>
-          {here.length > 0 && (
-            <Link className="hm-pile" to={`/r/${route.id}`} aria-label={`Also driven by ${here.map((p) => p.username).join(', ')}`}>
-              {here.map((p) => (
-                <Avatar key={p.userId} name={p.username} hue={p.avatarHue} uid={p.userId} size={28} />
-              ))}
-            </Link>
-          )}
-        </div>
+        {here.length > 0 && (
+          <Link className="hm-pile" to={`/r/${route.id}`} aria-label={`Also driven by ${here.map((p) => p.username).join(', ')}`}>
+            {here.map((p) => (
+              <Avatar key={p.userId} name={p.username} hue={p.avatarHue} uid={p.userId} size={28} />
+            ))}
+          </Link>
+        )}
+        <h2 className="h1 hm-title">
+          {route.name} <span className="sub">{formatDistance(route.lengthM)}</span>
+        </h2>
         <div className="hm-stats">
           <span>
             <span className="sub">Your best</span>
