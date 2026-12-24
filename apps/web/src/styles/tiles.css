@@ -259,13 +259,14 @@ svg.i.sm { width: 18px; height: 18px }
 /* the home course: its map fades into the card */
 .ph.sl .tl.hm-home { padding: 0 }
 .hm-map { position: relative; display: block }
-.hm-map .route-map-pic { -webkit-mask-image: linear-gradient(#000 80%, transparent 92%); mask-image: linear-gradient(#000 80%, transparent 92%) }
+/* the picture melts into the card; the route drawn over it stays whole */
+.hm-map .map-pic-tint { -webkit-mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .8) 54%, rgb(0 0 0 / .45) 69%, rgb(0 0 0 / .15) 82%, transparent 92%); mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .8) 54%, rgb(0 0 0 / .45) 69%, rgb(0 0 0 / .15) 82%, transparent 92%) }
 .hm-credit { position: absolute; bottom: 1px; left: 14px; font-size: 10px; line-height: 1; color: var(--ink-2) } /* the fade hides the picture's own credit */
 .hm-map .route-map-pic { border-radius: 21px 21px 0 0; background: none }
 .hm-in { position: relative; padding: 2px 14px 14px }
 .hm-title { font-size: 34px; text-wrap: balance; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; padding-bottom: .1em }
 .hm-title .sub { font-weight: 500; letter-spacing: 0; white-space: nowrap }
-.hm-label { position: absolute; top: 12px; right: 14px; font-size: 14px; font-weight: 650; line-height: 1; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .7) }
+.hm-label { position: absolute; top: 12px; left: 14px; font-size: 14px; font-weight: 650; line-height: 1; color: #fff; text-shadow: 0 1px 4px rgb(0 0 0 / .7) }
 /* on the map's faded lower edge, so the name keeps the full width */
 .hm-pile { position: absolute; right: 14px; bottom: calc(100% - 8px); display: flex; align-items: center; min-height: 44px } .hm-pile .av { box-shadow: 0 0 0 2px var(--tile) } .hm-pile .av + .av { margin-left: -5px }
 .hm-stats { display: flex; gap: min(24px, 4.5vw); align-items: flex-end }

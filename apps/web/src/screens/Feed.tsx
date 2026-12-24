@@ -395,16 +395,16 @@ function HomeCourse({ home: { route, pb, board }, me, follows }: { home: Home; m
             <span className="sub">Your best</span>
             <span className={`t ${pb != null ? 'hm-big' : 't3'}`}>{pb != null ? formatLap(pb) : 'Not driven'}</span>
           </span>
-          {pb != null && rank != null && (
-            <span>
-              <span className="sub">Position</span>
-              <span className="t t3">{ordinal(rank)}</span>
-            </span>
-          )}
           {record && (
             <span>
               <span className="sub">{pb != null ? 'To record' : 'Record'}</span>
               <span className="t t3">{pb == null ? formatLap(record.totalMs) : record.userId === me && pb === record.totalMs ? 'Yours' : formatDelta(pb - record.totalMs)}</span>
+            </span>
+          )}
+          {pb != null && rank != null && (
+            <span>
+              <span className="sub">Position</span>
+              <span className="t t3">{ordinal(rank)}</span>
             </span>
           )}
         </div>
