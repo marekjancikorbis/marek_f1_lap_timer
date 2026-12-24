@@ -50,5 +50,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: >
           gh release create "android-${{ github.run_number }}" "$RUNNER_TEMP/purple-sector.apk"
-          --title "Android app 1.0.${{ github.run_number }}"
+          --title "Android app $(node -p "require('./apps/web/package.json').version") (${{ github.run_number }})"
           --notes "Built from ${{ github.sha }}." --latest
