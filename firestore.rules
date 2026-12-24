@@ -413,14 +413,17 @@ service cloud.firestore {
     // One document per post, so a feed card costs one read. Each write moves one thing:
     // your own like, or the one comment named in `last` (rules can't loop over a map).
     match /social/{postId} {
-      allow read: if signedIn();
+      // Seen by whoever may see the post. One at a time: a list query can't look its posts up.
+      allow get: if signedIn() && (parent().hidden == false || parent().userId == uid() || isAdmin());
       allow create, update: if signedIn()
         && request.resource.data.keys().hasOnly(['likes', 'comments', 'last'])
-        && get(/databases/$(database)/documents/posts/$(postId)).data.hidden == false
-        && (likeOk() || commentAdded() || commentRemoved());
+        && ((parent().hidden == false && (likeOk() || commentAdded())) || commentRemoved());
       // Goes with its post; the admin check first keeps bulk deletes within the rules' lookup limit.
       allow delete: if isAdmin() || (signedIn() && !existsAfter(/databases/$(database)/documents/posts/$(postId)));
 
+      function parent() {
+        return get(/databases/$(database)/documents/posts/$(postId)).data;
+      }
       function before(key) {
         return resource == null ? {} : resource.data.get(key, {});
       }
@@ -456,7 +459,7 @@ service cloud.firestore {
           && moved('comments').hasOnly([id])
           && id in before('comments') && !(id in after('comments'))
           && (before('comments')[id].userId == uid()
-            || get(/databases/$(database)/documents/posts/$(postId)).data.userId == uid()
+            || parent().userId == uid()
             || isAdmin());
       }
     }

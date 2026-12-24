@@ -1102,28 +1102,25 @@ export async function updatePostText(id: string, caption: string | null, car: st
 
 // ================================================================ likes and comments
 
-// One document per post, deleted with it. Loaded apart from the posts, in shared `in` queries,
-// so posts nobody has reacted to cost nothing.
+// One document per post, deleted with it.
 // shortcut: at most 200 comments per post (the rules' cap, one document); use a subcollection if posts outgrow it.
 function socialRef(postId: string) {
   return doc(db, 'social', postId);
 }
 
-const loadSocial = batched<Social>(
-  (ids) => getDocs(query(collection(db, 'social'), where(documentId(), 'in', ids))),
-  (d) => {
-    const { likes = {}, comments = {} } = d.data() as { likes?: Social['likes']; comments?: Record<string, Omit<PostComment, 'id'>> };
+/** Null when nobody has reacted. One read each, not a shared query: the rules check each post is visible. */
+export function getSocial(postId: string): Promise<Social | null> {
+  return cached(`social:${postId}`, async () => {
+    const snap = await getDoc(socialRef(postId));
+    if (!snap.exists()) return null;
+    const { likes = {}, comments = {} } = snap.data() as { likes?: Social['likes']; comments?: Record<string, Omit<PostComment, 'id'>> };
     return {
       likes,
       comments: Object.entries(comments)
         .map(([id, c]) => ({ id, ...c }))
         .sort((a, b) => (a.createdAt?.toMillis() ?? Infinity) - (b.createdAt?.toMillis() ?? Infinity)),
     };
-  },
-);
-
-export function getSocial(postId: string): Promise<Social | null> {
-  return cached(`social:${postId}`, () => loadSocial(postId));
+  });
 }
 
 export async function setLike(me: Pick<Profile, 'id' | 'username'>, postId: string, on: boolean) {

@@ -1,7 +1,7 @@
 // Security rules tests against the Firestore emulator. Run with `npm run test:rules`
 // (needs Java 11+ on PATH for the emulator).
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteDoc, deleteField, doc, increment, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, deleteDoc, deleteField, doc, increment, getDoc, getDocs, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 
@@ -704,6 +704,18 @@ describe('likes and comments', () => {
     await assertSucceeds(unsay('a', 'c1'));
     await assertSucceeds(unsay('driver', 'c2'));
     await assertSucceeds(unsay('admin', 'c3'));
+  });
+
+  it('on a hidden post only its driver and admins see them, and comments can still be removed', async () => {
+    const c = (userId: string) => ({ userId, username: userId, text: 'Nice', createdAt: new Date() });
+    await seed({ 'social/hid': { likes: { a: 'a' }, comments: { c1: c('a'), c2: c('a') }, last: 'c2' } });
+    await assertFails(getDoc(social('b', 'hid')));
+    await assertFails(getDocs(collection(db('b'), 'social')));
+    await assertSucceeds(getDoc(social('driver', 'hid')));
+    await assertSucceeds(getDoc(social('admin', 'hid')));
+    await assertSucceeds(updateDoc(social('a', 'hid'), { 'comments.c1': deleteField(), last: 'c1' }));
+    await assertSucceeds(updateDoc(social('admin', 'hid'), { 'comments.c2': deleteField(), last: 'c2' }));
+    await assertSucceeds(getDoc(social('b', 'run1'))); // nobody has reacted yet
   });
 
   it('goes only together with its post', async () => {
