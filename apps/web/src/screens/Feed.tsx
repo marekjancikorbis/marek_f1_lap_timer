@@ -370,7 +370,7 @@ function HomeCourse({ home: { route, pb, board }, me, follows }: { home: Home; m
         <span className="hm-credit">© Mapbox © OpenStreetMap</span>
       </Link>
       <div className="hm-in">
-        <h2 className="h1 ellipsis" style={{ fontSize: 28 }}>{route.name}</h2>
+        <h2 className="h1 hm-title">{route.name}</h2>
         <div className="hm-course">
           <div className="hm-nm sub">Home course · {formatDistance(route.lengthM)}</div>
           {here.length > 0 && (

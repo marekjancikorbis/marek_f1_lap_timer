@@ -235,15 +235,16 @@ svg.i.sm { width: 18px; height: 18px }
 .ph.sl .w2 { grid-column: span 2 }
 /* Stays on top, frosted like the cards (the rule at the end of this file); solid for reduced transparency. */
 .ph.sl .top-r { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: calc(var(--safe-t) + 8px) 20px 10px;
-  position: sticky; top: 0; margin: calc(-1 * var(--sbh)) 0 12px; z-index: 5; background: var(--sea); border-bottom: 1px solid var(--edge) }
+  position: sticky; top: 0; margin: calc(-1 * var(--sbh)) 0 12px; z-index: 5; background: var(--sea) }
 /* Home, from the "Map and standings" design (design/redesigns/standings): cards with a little more air than .tl */
 .ph.sl .tl.hm { padding: 14px }
 .hm-nm { display: grid; min-width: 0 } .hm-nm b { font-weight: 650 }
 .hm .solid:not(.sm) { height: 48px; border-radius: 12px }
 /* the people you follow: a dot for new laps, purple for a new record */
-.hm-ppl { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 14px; margin-top: -8px; scrollbar-width: none }
+/* four and a quarter people across the screen, so the cut-off one says there are more */
+.hm-ppl { --pf: calc((min(100vw, 560px) - 48px) / 4.25); display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 14px; margin-top: -8px; scrollbar-width: none }
 .hm-ppl::-webkit-scrollbar { display: none }
-.hm-pf { flex: none; width: 66px; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center }
+.hm-pf { flex: none; width: var(--pf); display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center }
 .hm-pf .sub { font-size: 13px; max-width: 100% }
 .hm-ring { position: relative; margin-top: 6px; border-radius: 50%; box-shadow: 0 0 0 3px var(--night), 0 0 0 5px var(--hair); transition: box-shadow var(--d-state) var(--ease-out) }
 .hm-pf[aria-pressed="true"] .hm-ring { box-shadow: 0 0 0 3px var(--night), 0 0 0 6px var(--ink) }
@@ -252,7 +253,8 @@ svg.i.sm { width: 18px; height: 18px }
 .hm-nd { top: 0; right: 0; width: 14px; height: 14px; background: var(--go) } .hm-nd.rec { background: var(--s-p) }
 .hm-ring.me { box-shadow: none }
 .hm-plus { right: -2px; bottom: -2px; width: 20px; height: 20px; display: grid; place-items: center; background: var(--go); color: var(--on-go); font: 700 15px/1 var(--font) }
-.hm-ring.find { width: 56px; height: 56px; display: grid; place-items: center; background: var(--fill); box-shadow: none }
+.hm-ring .av { width: calc(var(--pf) - 8px) !important; height: calc(var(--pf) - 8px) !important; font-size: calc(var(--pf) * .3) !important } /* over Avatar's inline size */
+.hm-ring.find { width: calc(var(--pf) - 8px); height: calc(var(--pf) - 8px); display: grid; place-items: center; background: var(--fill); box-shadow: none }
 /* the home course: its map fades into the card */
 .ph.sl .tl.hm-home { padding: 0 }
 .hm-map { position: relative; display: block }
@@ -260,6 +262,7 @@ svg.i.sm { width: 18px; height: 18px }
 .hm-credit { position: absolute; bottom: 1px; left: 14px; font-size: 10px; line-height: 1; color: var(--ink-2) } /* the fade hides the picture's own credit */
 .hm-map .route-map-pic { border-radius: 21px 21px 0 0; background: none }
 .hm-in { padding: 2px 14px 14px }
+.hm-title { font-size: 34px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; padding-bottom: .1em }
 .hm-course { display: flex; gap: 12px; align-items: center; justify-content: space-between }
 .hm-pile { flex: none; display: flex; align-items: center; min-height: 44px } .hm-pile .av { box-shadow: 0 0 0 2px var(--tile) } .hm-pile .av + .av { margin-left: -5px }
 .hm-stats { display: flex; gap: min(24px, 4.5vw); align-items: flex-end }
