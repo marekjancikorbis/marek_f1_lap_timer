@@ -234,7 +234,10 @@ export function Feed() {
         <label className="glass field" style={{ height: 44, flex: 1, minWidth: 0, borderRadius: 999, color: 'var(--ink-2)' }}>
           <I n="search" size={18} />
           <span className="visually-hidden">Search routes and drivers</span>
-          <input type="search" placeholder="Routes and drivers" value={q} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="search" onChange={(e) => setQ(e.target.value)} />
+          <input type="search" placeholder="Routes and drivers" value={q} autoCapitalize="none" autoCorrect="off" spellCheck={false} enterKeyHint="search" onChange={(e) => {
+            if (!q) window.scrollTo(0, 0); // the results start at the top
+            setQ(e.target.value);
+          }} />
         </label>
         <Link to="/notifications" className={`glass ib${unread ? ' ndot' : ''}`} aria-label={unread ? `Notifications, ${unread} new` : 'Notifications'}>
           <I n="bell" />

@@ -103,7 +103,7 @@ export default function MyRoutes() {
   );
 
   return (
-    <main className="ph soft docked">
+    <main className="ph soft docked frost">
       <div className="sb" />
       <div style={{ padding: '8px 20px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'end', minHeight: 56 }}>
         <div>

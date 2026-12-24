@@ -34,6 +34,8 @@ if ('serviceWorker' in navigator && !Capacitor.isNativePlatform()) {
 }
 
 lockPortrait();
+// iPhones ignore the viewport's zoom limit: stop the page pinch here (maps read touches, not this event).
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
 // The saved theme before the first paint, so the app never flashes the default colours.
 applyTheme(storedTheme());
 

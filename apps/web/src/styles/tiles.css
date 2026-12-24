@@ -233,7 +233,12 @@ svg.i.sm { width: 18px; height: 18px }
 .ph.sl .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 12px }
 .ph.sl .tl { border-radius: 21px; padding: 10px; position: relative; min-width: 0; display: block }
 .ph.sl .w2 { grid-column: span 2 }
-.ph.sl .top-r { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 8px 20px 20px }
+.ph.sl .top-r { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: calc(var(--sbh) + 8px) 20px 20px;
+  position: sticky; top: 0; margin-top: calc(-1 * var(--sbh)); z-index: 5 } /* stays on top, over the status bar's gap */
+.ph.sl .top-r::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(color-mix(in srgb, var(--night) 80%, transparent) 60%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent) }
 /* Home, from the "Map and standings" design (design/redesigns/standings): cards with a little more air than .tl */
 .ph.sl .tl.hm { padding: 14px }
 .hm-nm { display: grid; min-width: 0 } .hm-nm b { font-weight: 650 }
@@ -632,3 +637,7 @@ input[type="search"]::-webkit-search-cancel-button { display: none }
    looked the same); a slightly denser fill stands in for it. The dock, sheets and panels over maps keep their frost. */
 .ph:is(.sl, .soft):not(:has(> .map)) .glass:not(.sheet, .deep, .dock) { -webkit-backdrop-filter: none; backdrop-filter: none }
 .ph:is(.sl, .soft):not(:has(> .map)) .glass:not(.sheet, .deep, .dock, .hot, .tint-p, .tint-g, .tint-y, .clear, .lo) { background: color-mix(in srgb, var(--sheet) 72%, rgb(255 255 255 / .09)) }
+/* Home and Times: the cards are frosted like the tab bar (the owner's call over the speed rule above). */
+@media not (prefers-reduced-transparency: reduce) {
+  .ph:is(.sl, .frost):not(:has(> .map)) .glass:is(.tl, .card):not(.sheet, .deep) { background: var(--g3); -webkit-backdrop-filter: blur(28px) saturate(1.8); backdrop-filter: blur(28px) saturate(1.8) }
+}
