@@ -260,7 +260,7 @@ svg.i.sm { width: 18px; height: 18px }
 .ph.sl .tl.hm-home { padding: 0 }
 .hm-map { position: relative; display: block }
 /* the picture melts into the card; the route drawn over it stays whole */
-.hm-map .map-pic-tint { -webkit-mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .8) 54%, rgb(0 0 0 / .45) 69%, rgb(0 0 0 / .15) 82%, transparent 92%); mask-image: linear-gradient(#000 40%, rgb(0 0 0 / .8) 54%, rgb(0 0 0 / .45) 69%, rgb(0 0 0 / .15) 82%, transparent 92%) }
+.hm-map .map-pic-tint { -webkit-mask-image: linear-gradient(#000 60%, rgb(0 0 0 / .8) 68%, rgb(0 0 0 / .45) 77%, rgb(0 0 0 / .15) 85%, transparent 92%); mask-image: linear-gradient(#000 60%, rgb(0 0 0 / .8) 68%, rgb(0 0 0 / .45) 77%, rgb(0 0 0 / .15) 85%, transparent 92%) }
 .hm-credit { position: absolute; bottom: 1px; left: 14px; font-size: 10px; line-height: 1; color: var(--ink-2) } /* the fade hides the picture's own credit */
 .hm-map .route-map-pic { border-radius: 21px 21px 0 0; background: none }
 .hm-in { position: relative; padding: 2px 14px 14px }
@@ -273,7 +273,7 @@ svg.i.sm { width: 18px; height: 18px }
 .hm-stats > span { display: grid; gap: 6px }
 .hm-stats .sub { font-size: 13px }
 .hm-stats .t3 { font-size: min(30px, 7.7vw) } .hm-big { font-size: min(46px, 11.8vw) }
-.hm-home .hm-stats { justify-content: space-between; gap: 12px; margin: 16px 0 }
+.hm-home .hm-stats { justify-content: space-between; gap: 12px; margin: 4px 0 16px }
 /* the feed */
 .hm-feed { padding: 8px 12px 0; min-height: 48px; display: flex; justify-content: space-between; align-items: center }
 .hm-feed a, .hm-shead a { padding: 12px 0 12px 16px; font-size: 14px; font-weight: 650 }
