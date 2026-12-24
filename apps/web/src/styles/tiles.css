@@ -234,12 +234,71 @@ svg.i.sm { width: 18px; height: 18px }
 .ph.sl .tl { border-radius: 21px; padding: 10px; position: relative; min-width: 0; display: block }
 .ph.sl .w2 { grid-column: span 2 }
 .ph.sl .top-r { min-height: 52px; display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 8px 20px 20px }
-.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; align-items: end; height: 44px; margin-top: 12px }
-.week i { border-radius: 3px; background: var(--fill-2); min-height: 3px }
-.week i.now { background: var(--go) }
-.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 5px; font-size: 10px; font-weight: 700; color: var(--ink-2); text-align: center }
-/* a post's route thumbnail, down the card's right side */
-.thumb { position: absolute; top: 0; bottom: 0; right: 0; width: 76px; display: grid; place-items: center }
+/* Home, from the "Map and standings" design (design/redesigns/standings): cards with a little more air than .tl */
+.ph.sl .tl.hm { padding: 14px }
+.hm-nm { display: grid; min-width: 0 } .hm-nm b { font-weight: 650 }
+.hm .solid:not(.sm) { height: 48px; border-radius: 12px }
+/* the people you follow: a dot for new laps, purple for a new record */
+.hm-ppl { display: flex; gap: 6px; overflow-x: auto; padding: 0 16px 14px; margin-top: -8px; scrollbar-width: none }
+.hm-ppl::-webkit-scrollbar { display: none }
+.hm-pf { flex: none; width: 66px; display: grid; justify-items: center; align-content: start; gap: 6px; text-align: center }
+.hm-pf .sub { font-size: 13px; max-width: 100% }
+.hm-ring { position: relative; margin-top: 6px; border-radius: 50%; box-shadow: 0 0 0 3px var(--night), 0 0 0 5px var(--hair); transition: box-shadow var(--d-state) var(--ease-out) }
+.hm-pf[aria-pressed="true"] .hm-ring { box-shadow: 0 0 0 3px var(--night), 0 0 0 6px var(--ink) }
+.hm-pf[aria-pressed="true"] .sub { color: var(--ink); font-weight: 650 }
+.hm-ring i { position: absolute; border-radius: 50%; box-shadow: 0 0 0 3px var(--night) }
+.hm-nd { top: 0; right: 0; width: 14px; height: 14px; background: var(--go) } .hm-nd.rec { background: var(--s-p) }
+.hm-ring.me { box-shadow: none }
+.hm-plus { right: -2px; bottom: -2px; width: 20px; height: 20px; display: grid; place-items: center; background: var(--go); color: var(--on-go); font: 700 15px/1 var(--font) }
+.hm-ring.find { width: 56px; height: 56px; display: grid; place-items: center; background: var(--fill); box-shadow: none }
+/* the home course: its map fades into the card */
+.ph.sl .tl.hm-home { padding: 0 }
+.hm-map { position: relative; display: block }
+.hm-map .route-map-pic { -webkit-mask-image: linear-gradient(#000 80%, transparent 92%); mask-image: linear-gradient(#000 80%, transparent 92%) }
+.hm-credit { position: absolute; bottom: 1px; left: 14px; font-size: 10px; line-height: 1; color: var(--ink-2) } /* the fade hides the picture's own credit */
+.hm-map .route-map-pic { border-radius: 21px 21px 0 0; background: none }
+.hm-in { padding: 2px 14px 14px }
+.hm-course { display: flex; gap: 12px; align-items: center; justify-content: space-between }
+.hm-pile { flex: none; display: flex; align-items: center; min-height: 44px } .hm-pile .av { box-shadow: 0 0 0 2px var(--tile) } .hm-pile .av + .av { margin-left: -5px }
+.hm-stats { display: flex; gap: min(24px, 4.5vw); align-items: flex-end }
+.hm-stats > span { display: grid; gap: 6px }
+.hm-stats .sub { font-size: 13px }
+.hm-stats .t3 { font-size: min(30px, 7.7vw) } .hm-big { font-size: min(46px, 11.8vw) }
+.hm-home .hm-stats { justify-content: space-between; gap: 12px; margin: 16px 0 }
+/* the feed */
+.hm-feed { padding: 8px 12px 0; min-height: 48px; display: flex; justify-content: space-between; align-items: center }
+.hm-feed a, .hm-shead a { padding: 12px 0 12px 16px; font-size: 14px; font-weight: 650 }
+.hm-post { display: grid !important; gap: 12px }
+.hm-post p { overflow-wrap: anywhere }
+.hm-top { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center }
+.hm-tag { font-size: 14px } .hm-tag:not(.best) { background: var(--fill) }
+.hm-body { display: grid; grid-template-columns: 1fr min(84px, 21.5vw); gap: 14px; align-items: stretch }
+.hm-body .hm-stats { margin-top: 12px }
+.hm-loss { color: var(--s-y) } .hm-gain { color: var(--s-g) } .hm-none { font-weight: 600; line-height: 27px }
+.hm-pic { border-radius: 12px; background: var(--fill); display: grid; place-items: center }
+.hm-pic svg { width: 70%; height: 52px }
+/* the standings on the home course */
+.ph.sl .tl.hm-stand { padding-bottom: 0 }
+.hm-shead { display: flex; justify-content: space-between; align-items: center; margin-top: -8px }
+.hm-stand .rows > a { grid-template-columns: 16px 36px 1fr auto; gap: 12px; min-height: 58px; padding: 0 14px; margin: 0 -14px; width: auto }
+.hm-stand .rows > a + a { border: 0 }
+.hm-pos { font-weight: 700; color: var(--ink-2); text-align: center }
+.hm-stand .you { background: var(--fill) } .hm-stand .you .hm-pos { color: inherit }
+.hm-rec { color: #b98af7 } /* the record purple, lightened to read on glass */
+/* a posted lap's likes and comments, on Home and the lap's page */
+.soc { display: grid; gap: 12px }
+.soc-acts { display: flex; align-items: center; gap: 4px; margin: 0 0 -4px -10px }
+.soc-acts button { min-width: 44px; height: 44px; padding: 0 10px; display: flex; align-items: center; gap: 7px; font-weight: 650 }
+.soc-acts .solid { margin-left: auto; height: 44px; padding: 0 18px }
+.soc-acts .i { transition: transform var(--d-screen) var(--spring-bounce) } .soc-acts button:active .i { transform: scale(.85); transition-duration: var(--d-press) }
+.soc-like[aria-pressed="true"] .i { fill: currentColor }
+.soc-talk ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.soc-talk li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; overflow-wrap: anywhere } .soc-talk li > span { min-width: 0 }
+.soc-talk li button { flex: none; padding: 12px 0 12px 12px; margin: -12px 0 }
+.soc-talk form { display: flex; gap: 4px; border-radius: 12px; background: var(--fill) } .soc-talk ul + form { margin-top: 12px }
+.soc-talk input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border: 0; background: none; font-size: 16px; color: inherit }
+.soc-talk input::placeholder { color: var(--ink-2); opacity: 1 } .soc-talk input:focus-visible { outline-offset: -2px; border-radius: 12px }
+.soc-talk form button { padding: 0 16px; font-weight: 700 } .soc-talk form button:disabled { opacity: .45 }
 
 /* the moving background of Home and every screen without a map: the palette's blobs drift on closed loops, with
    the grain on top, and a faint telemetry grid over them (::after). Fixed layers: they stay put while content scrolls. */

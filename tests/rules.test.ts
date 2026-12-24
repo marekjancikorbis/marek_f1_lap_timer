@@ -651,3 +651,70 @@ describe('names and photos', () => {
     await assertSucceeds(deleteDoc(doc(db('admin'), 'avatars/driver')));
   });
 });
+
+describe('likes and comments', () => {
+  beforeEach(() =>
+    seed({
+      'routes/pub': route('creator', { isPublic: true, postCount: 1 }),
+      'users/driver/runs/run1': run({ posted: true }),
+      'posts/run1': post(),
+      'posts/hid': post({ hidden: true }),
+      'users/a': { username: 'a' },
+      'users/b': { username: 'b' },
+      'roles/admin': { role: 'admin' },
+    }),
+  );
+  const social = (who: string, id = 'run1') => doc(db(who), `social/${id}`);
+  const like = (who: string, as = who, name = who, id = 'run1') => setDoc(social(who, id), { likes: { [as]: name } }, { merge: true });
+  const say = (who: string, id: string, extra: object = {}) =>
+    setDoc(social(who), { comments: { [id]: { userId: who, username: who, text: 'Nice', createdAt: serverTimestamp(), ...extra } }, last: id }, { merge: true });
+  const unsay = (who: string, id: string) => updateDoc(social(who), { [`comments.${id}`]: deleteField(), last: id });
+
+  it('you like and unlike only as yourself, on posts people can see', async () => {
+    await assertSucceeds(like('a'));
+    await assertSucceeds(like('b'));
+    await assertSucceeds(getDoc(social('driver')));
+    await assertFails(getDoc(doc(anon(), 'social/run1')));
+    await assertFails(like('a', 'driver', 'driver'));
+    await assertFails(like('a', 'a', 'b'));
+    await assertFails(like('a', 'a', 'a', 'hid'));
+    await assertFails(like('a', 'a', 'a', 'nopost'));
+    await assertFails(updateDoc(social('a'), { 'likes.b': deleteField() }));
+    await assertFails(setDoc(social('a'), { likes: { a: 'a' } })); // would drop b's
+    await assertSucceeds(updateDoc(social('a'), { 'likes.a': deleteField() }));
+  });
+
+  it('comments are written under your own name, up to 200 characters, and never edited', async () => {
+    await assertSucceeds(say('a', 'c1'));
+    await assertSucceeds(like('b')); // liking after a comment
+    await assertSucceeds(say('b', 'c2'));
+    await assertFails(say('a', 'c3', { userId: 'b', username: 'b' }));
+    await assertFails(say('a', 'c3', { username: 'b' }));
+    await assertFails(say('a', 'c3', { text: '' }));
+    await assertFails(say('a', 'c3', { text: 'x'.repeat(201) }));
+    await assertFails(say('a', 'c3', { createdAt: new Date(0) }));
+    await assertFails(say('a', 'c1', { text: 'Changed' }));
+    await assertFails(say('a', 'c2'));
+    await assertFails(updateDoc(social('a'), { 'comments.c2': deleteField(), last: 'c1' }));
+  });
+
+  it('a comment is removed by its writer, the driver or an admin', async () => {
+    for (const id of ['c1', 'c2', 'c3']) await say('a', id);
+    await assertFails(unsay('b', 'c1'));
+    await assertSucceeds(unsay('a', 'c1'));
+    await assertSucceeds(unsay('driver', 'c2'));
+    await assertSucceeds(unsay('admin', 'c3'));
+  });
+
+  it('goes only together with its post', async () => {
+    await like('a');
+    await assertFails(deleteDoc(social('driver')));
+    const d = db('driver');
+    const batch = writeBatch(d);
+    batch.delete(doc(d, 'posts/run1'));
+    batch.delete(doc(d, 'social/run1'));
+    batch.update(doc(d, 'users/driver/runs/run1'), { posted: false });
+    batch.update(doc(d, 'routes/pub'), { postCount: increment(-1), lastPostId: 'run1' });
+    await assertSucceeds(batch.commit());
+  });
+});

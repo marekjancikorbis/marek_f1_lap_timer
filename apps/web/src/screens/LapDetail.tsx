@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LapView } from '../components/LapView';
+import { PostSocial } from '../components/PostSocial';
 import { Empty, errorMessage, I, Loading, ScreenHead, useToast } from '../components/ui';
 import { getPost, getRoute, getRun, routePosts, runsForRoute, unpostLap, updatePostText } from '../lib/data';
 import { resolveLap, runToLap, type ResolvedLap } from '../lib/laps';
@@ -116,6 +117,9 @@ export default function LapDetail() {
           </>
         }
       >
+        <div style={{ padding: '16px 20px 0' }}>
+          <PostSocial post={post} />
+        </div>
         {mine && (
           <div className="lbl" style={{ display: 'flex', justifyContent: 'center', gap: 22, marginTop: 22 }}>
             <button onClick={editCaption}>Edit text</button>

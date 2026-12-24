@@ -408,6 +408,59 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource == null || isAdmin() || (resource.data.userId == uid() && countMoved(resource.data.routeId, -1)));
     }
 
+    // ------------------------------------------------------------ likes and comments
+
+    // One document per post, so a feed card costs one read. Each write moves one thing:
+    // your own like, or the one comment named in `last` (rules can't loop over a map).
+    match /social/{postId} {
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(['likes', 'comments', 'last'])
+        && get(/databases/$(database)/documents/posts/$(postId)).data.hidden == false
+        && (likeOk() || commentAdded() || commentRemoved());
+      // Goes with its post; the admin check first keeps bulk deletes within the rules' lookup limit.
+      allow delete: if isAdmin() || (signedIn() && !existsAfter(/databases/$(database)/documents/posts/$(postId)));
+
+      function before(key) {
+        return resource == null ? {} : resource.data.get(key, {});
+      }
+      function after(key) {
+        return request.resource.data.get(key, {});
+      }
+      function moved(key) {
+        return after(key).diff(before(key)).affectedKeys();
+      }
+      function likeOk() {
+        return moved('comments').size() == 0
+          && request.resource.data.get('last', '') == (resource == null ? '' : resource.data.get('last', ''))
+          && moved('likes').hasOnly([uid()])
+          && (!(uid() in after('likes')) || after('likes')[uid()] == myName());
+      }
+      function commentAdded() {
+        let id = request.resource.data.get('last', '');
+        let c = after('comments').get(id, {});
+        return moved('likes').size() == 0
+          && moved('comments').hasOnly([id])
+          && id.matches('^[A-Za-z0-9]{1,40}$')
+          && !(id in before('comments'))
+          && after('comments').size() <= 200
+          && c.keys().hasOnly(['userId', 'username', 'text', 'createdAt'])
+          && c.userId == uid() && c.username == myName()
+          && c.text is string && c.text.size() > 0 && c.text.size() <= 200
+          && c.createdAt == request.time;
+      }
+      // Its writer, the lap's driver, or an admin.
+      function commentRemoved() {
+        let id = request.resource.data.get('last', '');
+        return moved('likes').size() == 0
+          && moved('comments').hasOnly([id])
+          && id in before('comments') && !(id in after('comments'))
+          && (before('comments')[id].userId == uid()
+            || get(/databases/$(database)/documents/posts/$(postId)).data.userId == uid()
+            || isAdmin());
+      }
+    }
+
     // ------------------------------------------------------------ activity
 
     // Laps driven per day, for the profile heatmap. Owner-written counts, like

@@ -232,6 +232,8 @@ const ICONS = {
     </>
   ),
 
+  heart: <path d="M12 20.5 4.4 13a4.9 4.9 0 0 1 0-7 4.9 4.9 0 0 1 7 0l.6.6.6-.6a4.9 4.9 0 0 1 7 0 4.9 4.9 0 0 1 0 7z" />,
+  talk: <path d="M4 5h16v11H10l-5 4v-4H4z" />,
   check: <path d="m5 12 5 5L20 7" />,
   trophy: <path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8 21h8M9.5 17h5" />,
   trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />,

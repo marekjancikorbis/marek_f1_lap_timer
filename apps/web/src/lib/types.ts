@@ -131,6 +131,20 @@ export interface Post {
   isPB: boolean;
 }
 
+export interface PostComment {
+  id: string;
+  userId: string;
+  username: string;
+  text: string;
+  createdAt: Timestamp | null;
+}
+
+/** A post's likes (user id to @username) and comments, oldest first. */
+export interface Social {
+  likes: Record<string, string>;
+  comments: PostComment[];
+}
+
 export interface CreatorRequest {
   id: string;
   username: string;

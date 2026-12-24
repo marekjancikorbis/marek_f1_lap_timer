@@ -1,11 +1,12 @@
 import { collection, limit, onSnapshot, orderBy, query, where } from 'firebase/firestore';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { RouteGlyph } from '../components/RouteShape';
+import { PostSocial } from '../components/PostSocial';
+import { RouteGlyph, RouteShape } from '../components/RouteShape';
 import { Avatar, errorMessage, I, Spinner, useToast, WhoText } from '../components/ui';
-import { dayKey, feedPage, followingIds, forget, getActivity, getRoute, getRoutes, publicRoutes, routePosts, routeStats, searchUsers, unreadNotices, type FeedPage } from '../lib/data';
+import { feedPage, followingIds, forget, getProfiles, getRoute, getRoutes, leaderboardFrom, publicRoutes, routePosts, routeStats, searchUsers, unreadNotices, userPosts, type FeedPage, type LeaderRow } from '../lib/data';
 import { db } from '../lib/firebase';
-import { formatDelta, formatLap } from '../lib/format';
+import { formatDelta, formatDistance, formatLap, formatSeconds } from '../lib/format';
 import { useMe } from '../lib/session';
 import type { Post, Profile, Route } from '../lib/types';
 
@@ -14,6 +15,29 @@ import type { Post, Profile, Route } from '../lib/types';
  * (an app start needs no network wait) and then reloads it from the server.
  */
 const opened = new Set<string>();
+
+/** The home course card: your best (posted or not), your laps there, and the board. */
+interface Home {
+  route: Route;
+  pb: number | null;
+  laps: number;
+  board: LeaderRow[];
+}
+
+// shortcut: the 50 fastest posted laps make the standings; with more on the route, a slower driver sees no position here (the route page has it).
+const BOARD_POSTS = 50;
+// shortcut: the 30 followed drivers who posted last; page the strip if people follow more.
+const STRIP_MAX = 30;
+/** A driver's dot goes when you tap them, or once the lap is this old. */
+const NEW_MS = 7 * 24 * 3600_000;
+const seenKey = (uid: string) => `feed-seen:${uid}`;
+function readSeen(uid: string): Record<string, number> {
+  try {
+    return JSON.parse(localStorage.getItem(seenKey(uid)) ?? '{}');
+  } catch {
+    return {};
+  }
+}
 
 export function Feed() {
   const { profile } = useMe();
@@ -25,8 +49,15 @@ export function Feed() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [routes, setRoutes] = useState<Map<string, Route>>(new Map());
   const [pbs, setPbs] = useState<Record<string, number | null>>({});
-  const [home, setHome] = useState<{ route: Route; pb: number | null; record: number | null; holder: string | null } | null>(null);
-  const [days, setDays] = useState<Record<string, number>>({});
+  /** undefined while it loads, null without a home course. */
+  const [home, setHome] = useState<Home | null | undefined>(undefined);
+  const [people, setPeople] = useState<Profile[]>([]);
+  const [seen, setSeen] = useState(() => readSeen(profile.id));
+  /** The driver picked in the strip: only their laps show. */
+  const [picked, setPicked] = useState<string | null>(null);
+  const [theirs, setTheirs] = useState<Post[] | null>(null);
+  /** Moves on every refresh, so likes, comments and a picked driver's laps load again. */
+  const [round, setRound] = useState(0);
   const [newCount, setNewCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const sentinel = useRef<HTMLDivElement>(null);
@@ -38,9 +69,7 @@ export function Feed() {
     setRoutes((prev) => new Map([...prev, ...got]));
   }, [routes]);
 
-  /** fresh: skip the session cache (pull to refresh, the new-laps pill). */
-  const loadFirst = useCallback(async (fresh = false) => {
-    if (fresh) forget('follow', 'feed');
+  const loadFirst = useCallback(async () => {
     setError(null);
     try {
       const ids = await followingIds(profile.id);
@@ -50,6 +79,9 @@ export function Feed() {
       setCursor(page.cursor);
       setNewCount(0);
       void loadRoutes(page.posts);
+      // Whoever posted last comes first.
+      const strip = [...new Set([...page.posts.map((p) => p.userId), ...ids])].slice(0, STRIP_MAX);
+      getProfiles(strip).then((m) => setPeople(strip.flatMap((id) => m.get(id) ?? [])), () => undefined);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -58,24 +90,58 @@ export function Feed() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profile.id]);
 
-  useEffect(() => {
-    if (opened.has(profile.id)) void loadFirst();
-    else {
-      opened.add(profile.id);
-      void loadFirst().then(() => loadFirst(true));
+  const homeId = profile.homeRouteId;
+  const loadHome = useCallback(async () => {
+    try {
+      const [stats, route, top] = await Promise.all([
+        routeStats(profile.id),
+        homeId ? getRoute(homeId) : null,
+        homeId ? routePosts(homeId, BOARD_POSTS).catch(() => []) : [],
+      ]);
+      setPbs(Object.fromEntries(Object.entries(stats).map(([id, st]) => [id, st.pb])));
+      const mine = homeId ? stats[homeId] : undefined;
+      setHome(route && route.isPublic && !route.hidden ? { route, pb: mine?.pb ?? null, laps: mine?.laps ?? 0, board: leaderboardFrom(top) } : null);
+    } catch {
+      setHome((h) => h ?? null);
     }
-    const homeId = profile.homeRouteId;
-    Promise.all([routeStats(profile.id), homeId ? getRoute(homeId) : null, homeId ? routePosts(homeId, 1).catch(() => []) : []])
-      .then(([stats, route, top]) => {
-        setPbs(Object.fromEntries(Object.entries(stats).map(([id, st]) => [id, st.pb])));
-        setHome(
-          route && route.isPublic && !route.hidden
-            ? { route, pb: homeId ? (stats[homeId]?.pb ?? null) : null, record: top[0]?.totalMs ?? null, holder: top[0]?.username ?? null }
-            : null,
-        );
-      })
-      .catch(() => undefined);
-  }, [loadFirst, profile.id, profile.homeRouteId]);
+  }, [profile.id, homeId]);
+
+  /** Skip the session cache (first open, pull to refresh, the new-laps pill). */
+  const refresh = useCallback(async () => {
+    forget('follow', 'feed', 'social', 'posts:');
+    setRound((r) => r + 1);
+    await Promise.all([loadFirst(), loadHome()]);
+  }, [loadFirst, loadHome]);
+
+  useEffect(() => {
+    const first = Promise.all([loadFirst(), loadHome()]);
+    if (!opened.has(profile.id)) {
+      opened.add(profile.id);
+      void first.then(refresh);
+    }
+  }, [loadFirst, loadHome, refresh, profile.id]);
+
+  useEffect(() => {
+    setTheirs(null);
+    if (!picked) return;
+    let live = true;
+    userPosts(picked, 20).then(
+      (list) => {
+        if (!live) return;
+        setTheirs(list);
+        void loadRoutes(list);
+      },
+      (e) => {
+        if (!live) return;
+        setTheirs([]);
+        toast(errorMessage(e), 'error');
+      },
+    );
+    return () => {
+      live = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked, round, toast]);
 
   // Live "new laps" pill: watch for posts newer than the top of the feed.
   const newest = posts[0]?.createdAt;
@@ -122,22 +188,34 @@ export function Feed() {
     return () => io.disconnect();
   }, [loadMore]);
 
-  usePullToRefresh(() => loadFirst(true));
+  usePullToRefresh(refresh);
 
-  useEffect(() => {
-    getActivity(profile.id).then((a) => a && setDays(a.days), () => undefined);
-  }, [profile.id]);
-  // This week, Monday first: laps per day, today in the action colour.
-  const week = (() => {
-    const now = new Date();
-    const today = (now.getDay() + 6) % 7;
-    const list = Array.from({ length: 7 }, (_, d) => {
-      const day = new Date(now);
-      day.setDate(now.getDate() - today + d);
-      return Math.max(0, days[dayKey(day.getTime())] ?? 0);
-    });
-    return { days: list, today, total: list.reduce((a, b) => a + b, 0), max: Math.max(1, ...list) };
-  })();
+  const newLaps = (uid: string) => {
+    const since = Math.max(seen[uid] ?? 0, Date.now() - NEW_MS);
+    return posts.filter((p) => p.userId === uid && (p.createdAt?.toMillis() ?? 0) > since);
+  };
+  /** Tap a driver for only their laps, again for everyone's. */
+  function pick(uid: string) {
+    if (picked === uid) return setPicked(null);
+    setPicked(uid);
+    const next = { ...readSeen(profile.id), [uid]: Date.now() };
+    setSeen(next);
+    try {
+      localStorage.setItem(seenKey(profile.id), JSON.stringify(next));
+    } catch {
+      /* storage blocked: the dot is back next time */
+    }
+  }
+  /** Still the fastest, as far as the laps loaded here tell. */
+  const isRecord = (p: Post) =>
+    p.isPB &&
+    p.positionAtPost === 1 &&
+    ![...posts, ...(theirs ?? []), ...(home?.board.map((r) => r.post) ?? [])].some((o) => o.routeId === p.routeId && o.totalMs < p.totalMs);
+
+  const pickedName = people.find((p) => p.id === picked)?.username;
+  const shown = picked ? (theirs ?? []) : posts;
+  const card = (p: Post) => <PostCard key={p.id} post={p} route={routes.get(p.routeId)} mine={p.userId === profile.id ? undefined : (pbs[p.routeId] ?? null)} record={isRecord(p)} round={round} />;
+  const standings = home && home.board.length > 0 && <Standings home={home} me={profile.id} />;
 
   const [q, setQ] = useState('');
   const [unread, setUnread] = useState(0);
@@ -168,71 +246,58 @@ export function Feed() {
         </div>
       )}
       {/* Hidden, not unmounted, so the feed and its scroll loader survive a search. */}
+      {!q.trim() && (home || people.length > 0) && (
+        <div className="hm-ppl" role="group" aria-label="People you follow: pick one to see only their laps">
+          <Link className="hm-pf" to="/routes" aria-label="Post one of your laps">
+            <span className="hm-ring me">
+              <Avatar name={profile.username} hue={profile.avatarHue} uid={profile.id} size={56} />
+              <i className="hm-plus">+</i>
+            </span>
+            <span className="sub">Post a lap</span>
+          </Link>
+          {people.map((p) => {
+            const fresh = newLaps(p.id);
+            const record = fresh.some(isRecord);
+            return (
+              <button
+                key={p.id}
+                className="hm-pf"
+                aria-pressed={picked === p.id}
+                aria-label={`${p.username}${record ? ', new route record' : fresh.length ? `, ${fresh.length} new ${fresh.length === 1 ? 'lap' : 'laps'}` : ''}`}
+                onClick={() => pick(p.id)}
+              >
+                <span className="hm-ring">
+                  <Avatar name={p.username} hue={p.avatarHue} uid={p.id} size={56} />
+                  {fresh.length > 0 && <i className={`hm-nd${record ? ' rec' : ''}`} />}
+                </span>
+                <span className="sub ellipsis">{p.username}</span>
+              </button>
+            );
+          })}
+          <Link className="hm-pf" to="/explore" aria-label="Find drivers to follow">
+            <span className="hm-ring find">
+              <I n="search" />
+            </span>
+            <span className="sub">Find</span>
+          </Link>
+        </div>
+      )}
       <div className="bento" hidden={!!q.trim()}>
-        {home ? (
-          <div className="glass hot tl w2 has-act">
-            <div className="between">
-              <span className="k ellipsis">Home course · {home.route.name}</span>
-              <span className="k" style={{ flex: 'none' }}>Your best</span>
-            </div>
-            <div className={`t ${home.pb != null ? 't1' : 't2'}`} style={{ marginTop: 12, position: 'relative', zIndex: 1, ...(home.pb != null ? { fontSize: 'min(84px, 18vw)' } : null) }}>
-              {home.pb != null ? formatLap(home.pb) : 'Not driven'}
-            </div>
-            {home.pb != null && home.record != null && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 12 }}>
-                <span className="dl">{formatDelta(home.pb - home.record)}</span>
-                <span className="sub" style={{ color: 'inherit', opacity: 0.8 }}>to the record</span>
-              </div>
-            )}
-            <Link
-              to={`/r/${home.route.id}`}
-              aria-label={`${home.route.name}, route`}
-              style={{ position: 'absolute', right: 16, top: 40, width: 78, height: 100, display: 'grid', placeItems: 'center', color: 'var(--on-go)', opacity: 0.9 }}
-            >
-              <RouteGlyph route={home.route} strokeWidth={56} style={{ maxWidth: '100%', maxHeight: '100%' }} />
-            </Link>
-            <Link className="solid inv act" to={`/drive/${home.route.id}`}>
-              <I n="flag" sm />
-              Drive
-            </Link>
-          </div>
+        {home === undefined ? (
+          <div className="glass tl w2 skeleton" style={{ height: 316 }} />
+        ) : home ? (
+          <HomeCourse home={home} me={profile.id} follows={follows ?? []} />
         ) : (
-          <div className="glass hot tl w2 has-act">
-            <div className="k">Your home course</div>
-            <div className="h1" style={{ marginTop: 12 }}>Pick the route you drive most</div>
-            <Link className="solid inv act" to="/explore">
+          <section className="glass tl w2 hm">
+            <h2 className="h1" style={{ fontSize: 24 }}>Pick the route you drive most</h2>
+            <p className="sub" style={{ margin: '6px 0 16px' }}>Set it as your home course on its page, and your best lap and the standings show right here.</p>
+            <Link className="solid" to="/explore">
               Find a route
             </Link>
-          </div>
+          </section>
         )}
-        <Link className="glass tl" to={home ? `/r/${home.route.id}` : '/explore'}>
-          <div className="k">Record</div>
-          <div className="t t3" style={{ marginTop: 12 }}>{home?.record != null ? formatLap(home.record) : '–'}</div>
-          <div className="sub ellipsis" style={{ marginTop: 8, display: 'flex', gap: 6, alignItems: 'center' }}>
-            {home?.holder && <I n="trophy" size={15} />}
-            {home?.holder ?? (home ? 'No laps yet' : 'No route')}
-          </div>
-        </Link>
-        <Link className="glass tl" to="/routes">
-          <div className="between" style={{ whiteSpace: 'nowrap' }}>
-            <span className="k">Week</span>
-            <span className="k" style={{ color: 'var(--ink)' }}>
-              {week.total} {week.total === 1 ? 'lap' : 'laps'}
-            </span>
-          </div>
-          <div className="week" aria-label="Laps per day this week">
-            {week.days.map((n, d) => (
-              <i key={d} className={d === week.today ? 'now' : undefined} style={{ height: `${(n / week.max) * 100}%` }} />
-            ))}
-          </div>
-          <div className="days" aria-hidden="true">
-            {['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((l, d) => (
-              <span key={d} style={d === week.today ? { color: 'var(--ink)' } : undefined}>{l}</span>
-            ))}
-          </div>
-        </Link>
-        {newCount > 0 && (
-          <button className="glass tl w2" style={{ textAlign: 'center', padding: 8 }} onClick={() => void loadFirst(true)}>
+        {newCount > 0 && !picked && (
+          <button className="glass tl w2" style={{ textAlign: 'center', padding: 8 }} onClick={() => void refresh()}>
             <span className="k">
               {newCount} new {newCount === 1 ? 'lap' : 'laps'} ↑
             </span>
@@ -243,79 +308,190 @@ export function Feed() {
             {error}
           </p>
         )}
-        {loading ? (
+        {(picked || posts.length > 0) && (
+          <div className="hm-feed w2">
+            <h2 className="h2" aria-live="polite">{picked ? `${pickedName}’s laps` : 'Latest laps'}</h2>
+            {picked && <Link to={`/u/${pickedName}`}>Profile</Link>}
+          </div>
+        )}
+        {loading || (picked && !theirs) ? (
           <>
-            <div className="glass tl w2 skeleton" style={{ height: 150 }} />
-            <div className="glass tl w2 skeleton" style={{ height: 150 }} />
+            <div className="glass tl w2 skeleton" style={{ height: 240 }} />
+            <div className="glass tl w2 skeleton" style={{ height: 240 }} />
           </>
-        ) : follows && follows.length === 0 ? (
-          <div className="glass tl w2 has-act">
-            <div className="k">Following</div>
-            <p className="sub" style={{ marginTop: 8, color: 'var(--ink)' }}>Follow drivers and their posted laps show up here, ready to race against.</p>
-            <Link className="solid act" style={{ height: 46 }} to="/explore">
-              Find drivers
-            </Link>
-          </div>
-        ) : !posts.length ? (
-          <div className="glass tl w2">
-            <div className="k">Following</div>
-            <p className="sub" style={{ marginTop: 8, color: 'var(--ink)' }}>The drivers you follow haven&rsquo;t posted a lap yet. New laps show up here, newest first.</p>
-          </div>
+        ) : picked ? (
+          shown.length ? shown.map(card) : <p className="sub w2" style={{ padding: '0 12px' }}>No posted laps yet.</p>
         ) : (
           <>
-            {posts.map((p) => {
-              const route = routes.get(p.routeId);
-              const mine = pbs[p.routeId];
-              const gap = mine != null && p.userId !== profile.id ? mine - p.totalMs : null;
-              return (
-                <div key={p.id} className="glass tl w2 has-act">
-                  <div style={{ position: 'relative', minWidth: 0, paddingRight: route ? 86 : 0 }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '40px 1fr', gap: 12, alignItems: 'center' }}>
-                      <Link to={`/u/${p.username}`} aria-label={p.username}>
-                        <Avatar name={p.username} hue={p.avatarHue} uid={p.userId} size={40} />
-                      </Link>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="sub ellipsis">
-                          {p.username} · {dayMonth(p.createdAt?.toDate() ?? new Date(p.startedAt))}
-                        </div>
-                        <div className="sub ellipsis" style={{ fontSize: 13, marginTop: 2 }}>{p.routeName}</div>
-                      </div>
-                    </div>
-                    <Link
-                      to={`/lap/${p.id}`}
-                      style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10 }}
-                      aria-label={`${p.username}, ${p.routeName}, ${formatLap(p.totalMs)}`}
-                    >
-                      <span className="t t3">{formatLap(p.totalMs)}</span>
-                      {gap != null && <span className={`dl ${gap > 0 ? 'loss' : 'gain'}`}>{formatDelta(gap)}</span>}
-                    </Link>
-                    {p.caption && (
-                      <p className="sub" style={{ marginTop: 10, color: 'var(--ink)' }}>
-                        {p.caption}
-                      </p>
-                    )}
-                    {route && (
-                      <Link to={`/r/${p.routeId}`} className="thumb" aria-label={`${p.routeName}, route`}>
-                        <RouteGlyph route={route} strokeWidth={36} style={{ width: '100%', height: '74%' }} />
-                      </Link>
-                    )}
-                  </div>
-                  <Link className="solid act" style={{ height: 46 }} to={`/drive/${p.routeId}?ref=post:${p.id}`}>
-                    <I n="flag" sm />
-                    Race
-                  </Link>
-                </div>
-              );
-            })}
-            <div ref={sentinel} className="w2" style={{ minHeight: 48, display: 'grid', placeItems: 'center' }}>
-              {loadingMore ? <Spinner /> : !cursor && <span className="k">You&rsquo;re all caught up</span>}
-            </div>
+            {!posts.length && standings}
+            {follows && follows.length === 0 ? (
+              <section className="glass tl w2 hm">
+                <h2 className="h2">Follow drivers</h2>
+                <p className="sub" style={{ margin: '6px 0 16px' }}>Their posted laps show up here, ready to race against.</p>
+                <Link className="solid quiet" to="/explore">
+                  Find drivers
+                </Link>
+              </section>
+            ) : !posts.length ? (
+              !error && <p className="sub w2" style={{ padding: 12 }}>The drivers you follow haven&rsquo;t posted a lap yet. New laps show up here, newest first.</p>
+            ) : (
+              // The standings sit after the second lap, or after the only one.
+              shown.map((p, i) => (
+                <Fragment key={p.id}>
+                  {card(p)}
+                  {i === Math.min(1, shown.length - 1) && standings}
+                </Fragment>
+              ))
+            )}
           </>
         )}
+        {/* Always mounted: the scroll loader watches it from the first render. */}
+        <div ref={sentinel} className="w2" style={{ minHeight: 48, display: picked || !posts.length ? 'none' : 'grid', placeItems: 'center' }}>
+          {loadingMore ? <Spinner /> : !cursor && <span className="sub">You&rsquo;re all caught up</span>}
+        </div>
       </div>
       <div className="foot-fade" />
     </main>
   );
+}
+
+/** Your home course: its map, your best, position and gap to the record, and Drive. */
+function HomeCourse({ home: { route, pb, board }, me, follows }: { home: Home; me: string; follows: string[] }) {
+  const record = board[0]?.post;
+  const rank = board.find((r) => r.post.userId === me)?.rank;
+  const here = board.filter((r) => follows.includes(r.post.userId)).slice(0, 3).map((r) => r.post);
+  return (
+    <section className="glass tl w2 hm hm-home" aria-label="Home course">
+      <Link className="hm-map" to={`/r/${route.id}`} aria-label={`${route.name}, route`}>
+        <RouteShape route={route} height={140} ticks={false} map />
+        <span className="hm-credit">© Mapbox © OpenStreetMap</span>
+      </Link>
+      <div className="hm-in">
+        <div className="hm-course">
+          <div className="hm-nm">
+            <h2 className="h1 ellipsis" style={{ fontSize: 24 }}>{route.name}</h2>
+            <div className="sub" style={{ marginTop: 4 }}>Home course · {formatDistance(route.lengthM)}</div>
+          </div>
+          {here.length > 0 && (
+            <Link className="hm-pile" to={`/r/${route.id}`} aria-label={`Also driven by ${here.map((p) => p.username).join(', ')}`}>
+              {here.map((p) => (
+                <Avatar key={p.userId} name={p.username} hue={p.avatarHue} uid={p.userId} size={28} />
+              ))}
+            </Link>
+          )}
+        </div>
+        <div className="hm-stats">
+          <span>
+            <span className="sub">Your best</span>
+            <span className={`t ${pb != null ? 'hm-big' : 't3'}`}>{pb != null ? formatLap(pb) : 'Not driven'}</span>
+          </span>
+          {pb != null && rank != null && (
+            <span>
+              <span className="sub">Position</span>
+              <span className="t t3">{ordinal(rank)}</span>
+            </span>
+          )}
+          {record && (
+            <span>
+              <span className="sub">{pb != null ? 'To record' : 'Record'}</span>
+              <span className="t t3">{pb == null ? formatLap(record.totalMs) : record.userId === me && pb === record.totalMs ? 'Yours' : formatDelta(pb - record.totalMs)}</span>
+            </span>
+          )}
+        </div>
+        <Link className="solid" to={`/drive/${route.id}`}>
+          <I n="flag" sm />
+          Drive
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+/** The home course's top three, and you when you're further down. */
+function Standings({ home: { route, laps, board }, me }: { home: Home; me: string }) {
+  const mine = board.find((r) => r.post.userId === me);
+  const rows = [...board.slice(0, 3), ...(mine && mine.rank > 3 ? [mine] : [])];
+  const note = ({ rank, post }: LeaderRow) => {
+    if (post.userId === me) return `${rank === 1 ? 'Record, ' : ''}${laps} ${laps === 1 ? 'lap' : 'laps'}`;
+    if (!mine) return rank === 1 ? 'Record' : `${formatSeconds(post.totalMs - board[0].post.totalMs, 2)} off the record`;
+    const by = mine.post.totalMs - post.totalMs;
+    const gap = `${formatSeconds(Math.abs(by), 2)} ${by >= 0 ? 'ahead' : 'behind'}`;
+    return rank === 1 ? `Record, ${gap}` : `${gap}${by >= 0 ? ' of' : ''} you`;
+  };
+  return (
+    <section className="glass tl w2 hm hm-stand" aria-labelledby="hm-stand">
+      <div className="hm-shead">
+        <h2 className="h2" id="hm-stand">Standings</h2>
+        <Link to={`/r/${route.id}`} aria-label={`See all standings on ${route.name}`}>See all</Link>
+      </div>
+      <div className="rows">
+        {rows.map((r) => (
+          <Link key={r.post.id} to={r === mine ? `/r/${route.id}/history` : `/lap/${r.post.id}`} className={r === mine ? 'you' : undefined}>
+            <span className="hm-pos">{r.rank}</span>
+            <Avatar name={r.post.username} hue={r.post.avatarHue} uid={r.post.userId} size={36} />
+            <span className="hm-nm">
+              <b className="ellipsis">{r === mine ? 'You' : r.post.username}</b>
+              <span className="sub ellipsis">{note(r)}</span>
+            </span>
+            <span className={`t t4${r.rank === 1 ? ' hm-rec' : ''}`}>{formatLap(r.post.totalMs)}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** One posted lap. mine: your best on its route, null if you haven't driven it, undefined on your own lap. */
+function PostCard({ post: p, route, mine, record, round }: { post: Post; route?: Route; mine: number | null | undefined; record: boolean; round: number }) {
+  const gap = mine != null ? mine - p.totalMs : null;
+  return (
+    <article className="glass tl w2 hm hm-post">
+      <div className="hm-top">
+        <Link to={`/u/${p.username}`} aria-label={`${p.username}, profile`}>
+          <Avatar name={p.username} hue={p.avatarHue} uid={p.userId} size={44} />
+        </Link>
+        <div className="hm-nm">
+          <b className="ellipsis">{p.username}</b>
+          <span className="sub ellipsis">
+            {dayMonth(p.createdAt?.toDate() ?? new Date(p.startedAt))}
+            {p.car && ` · ${p.car}`}
+          </span>
+        </div>
+        {(record || p.isPB) && <span className={`dl hm-tag${record ? ' best' : ''}`}>{record ? 'Record' : 'Personal best'}</span>}
+      </div>
+      {p.caption && <p>{p.caption}</p>}
+      <Link className="hm-body" to={`/lap/${p.id}`} aria-label={`${p.username}, ${p.routeName}, ${formatLap(p.totalMs)}`}>
+        <span className="hm-nm">
+          <span className="h2 ellipsis">{p.routeName}</span>
+          <span className="hm-stats">
+            <span>
+              <span className="sub">Time</span>
+              <span className="t t3">{formatLap(p.totalMs)}</span>
+            </span>
+            {mine !== undefined && (
+              <span>
+                <span className="sub">{gap != null ? 'Gap to you' : 'Your lap'}</span>
+                {gap != null ? <span className={`t t3 ${gap > 0 ? 'hm-loss' : 'hm-gain'}`}>{formatDelta(gap)}</span> : <span className="hm-none">Not driven</span>}
+              </span>
+            )}
+          </span>
+        </span>
+        <span className="hm-pic">{route && <RouteGlyph route={route} strokeWidth={44} />}</span>
+      </Link>
+      <PostSocial post={p} round={round}>
+        <Link className="solid quiet sm" to={`/drive/${p.routeId}?ref=post:${p.id}`} aria-label={`Race ${p.username} on ${p.routeName}`}>
+          <I n="flag" sm />
+          Race
+        </Link>
+      </PostSocial>
+    </article>
+  );
+}
+
+/** 1st, 2nd, 3rd, 11th, 21st */
+function ordinal(n: number) {
+  const s = n % 100 > 10 && n % 100 < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  return n + s;
 }
 
 /** 9 Nov */

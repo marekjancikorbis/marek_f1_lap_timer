@@ -26,7 +26,7 @@ import {
 } from 'firebase/firestore';
 import { db, myUid } from './firebase';
 import { Timestamp } from 'firebase/firestore';
-import type { AuditEntry, CreatorRequest, Notice, Post, Profile, Role, Route, Run } from './types';
+import type { AuditEntry, CreatorRequest, Notice, Post, PostComment, Profile, Role, Route, Run, Social } from './types';
 
 function withId<T>(snap: DocumentSnapshot | QueryDocumentSnapshot): T {
   return { id: snap.id, ...snap.data() } as T;
@@ -560,6 +560,12 @@ async function myRunsOn(uid: string, routeId: string): Promise<DocumentReference
   return snap.docs.flatMap((d) => [d.ref, detailRef(uid, d.id)]);
 }
 
+/** Refs of a route's posts and their likes and comments, for deleting. */
+async function postsOn(routeId: string): Promise<DocumentReference[]> {
+  const snap = await getDocs(query(collection(db, 'posts'), where('routeId', '==', routeId)));
+  return snap.docs.flatMap((d) => [d.ref, socialRef(d.id)]);
+}
+
 /** Owner delete of a private route; the owner's own runs on it go too, as they'd have no route to show against. */
 export async function deleteRoute(uid: string, id: string) {
   forget('route', 'run');
@@ -579,7 +585,7 @@ export async function updateRoute(uid: string, route: Route, change: Partial<Rou
   const recount = route.publishedAt ? { postCount: 0, postCountV: 1 } : {};
   await updateDoc(doc(db, 'routes', route.id), shapeChanged ? { ...change, ...recount, shapeVersion: (route.shapeVersion ?? 0) + 1 } : change);
   if (!shapeChanged) return;
-  if (route.publishedAt) await deleteAll((await getDocs(query(collection(db, 'posts'), where('routeId', '==', route.id)))).docs.map((d) => d.ref));
+  if (route.publishedAt) await deleteAll(await postsOn(route.id));
   await deleteAll(await myRunsOn(uid, route.id));
   void restat(uid, route.id);
 }
@@ -647,7 +653,7 @@ export async function adminDeleteRoute(actor: Profile, route: Route) {
   forget('route', 'post', 'feed');
   await deleteDoc(doc(db, 'routes', routeId));
   void notify(route.ownerId, actor, { type: 'route', routeId, routeName: route.name, action: 'deleted' });
-  await deleteAll((await getDocs(query(collection(db, 'posts'), where('routeId', '==', routeId)))).docs.map((d) => d.ref));
+  await deleteAll(await postsOn(routeId));
 }
 
 export async function adminAllPublicRoutes(): Promise<Route[]> {
@@ -757,6 +763,7 @@ export async function deleteRun(uid: string, run: Run) {
     batch.delete(detailRef(uid, run.id));
     if (run.posted) {
       batch.delete(doc(db, 'posts', run.id));
+      batch.delete(socialRef(run.id));
       if (count) countPost(batch, run.routeId, run.id, -1);
     }
     await batch.commit();
@@ -950,6 +957,7 @@ export async function unpostLap(uid: string, runId: string, routeId: string) {
   await withPostCount(async (count) => {
     const batch = writeBatch(db);
     batch.delete(doc(db, 'posts', runId));
+    batch.delete(socialRef(runId));
     batch.update(doc(db, 'users', uid, 'runs', runId), { posted: false });
     if (count) countPost(batch, routeId, runId, -1);
     await batch.commit();
@@ -963,6 +971,7 @@ export async function removePost(actor: Profile, post: Pick<Post, 'id' | 'routeI
   await withPostCount(async (count) => {
     const batch = writeBatch(db);
     batch.delete(doc(db, 'posts', post.id));
+    batch.delete(socialRef(post.id));
     if (count) countPost(batch, post.routeId, post.id, -1);
     await batch.commit();
   });
@@ -1089,6 +1098,57 @@ export async function recentPostsForAdmin(): Promise<Post[]> {
 export async function updatePostText(id: string, caption: string | null, car: string | null) {
   forget('post', 'feed');
   await updateDoc(doc(db, 'posts', id), { caption: caption?.trim() || null, car: car?.trim() || null });
+}
+
+// ================================================================ likes and comments
+
+// One document per post, deleted with it. Loaded apart from the posts, in shared `in` queries,
+// so posts nobody has reacted to cost nothing.
+// shortcut: at most 200 comments per post (the rules' cap, one document); use a subcollection if posts outgrow it.
+function socialRef(postId: string) {
+  return doc(db, 'social', postId);
+}
+
+const loadSocial = batched<Social>(
+  (ids) => getDocs(query(collection(db, 'social'), where(documentId(), 'in', ids))),
+  (d) => {
+    const { likes = {}, comments = {} } = d.data() as { likes?: Social['likes']; comments?: Record<string, Omit<PostComment, 'id'>> };
+    return {
+      likes,
+      comments: Object.entries(comments)
+        .map(([id, c]) => ({ id, ...c }))
+        .sort((a, b) => (a.createdAt?.toMillis() ?? Infinity) - (b.createdAt?.toMillis() ?? Infinity)),
+    };
+  },
+);
+
+export function getSocial(postId: string): Promise<Social | null> {
+  return cached(`social:${postId}`, () => loadSocial(postId));
+}
+
+export async function setLike(me: Pick<Profile, 'id' | 'username'>, postId: string, on: boolean) {
+  forget(`social:${postId}`);
+  await (on ? setDoc(socialRef(postId), { likes: { [me.id]: me.username } }, { merge: true }) : updateDoc(socialRef(postId), { [`likes.${me.id}`]: deleteField() }));
+  forget(`social:${postId}`); // a read while it was on its way
+}
+
+export const COMMENT_MAX = 200;
+
+/** A comment ready to show at once and to send with addComment. */
+export function newComment(me: Pick<Profile, 'id' | 'username'>, text: string): PostComment {
+  return { id: doc(collection(db, 'social')).id, userId: me.id, username: me.username, text, createdAt: Timestamp.now() };
+}
+
+export async function addComment(postId: string, { id, userId, username, text }: PostComment) {
+  forget(`social:${postId}`);
+  await setDoc(socialRef(postId), { comments: { [id]: { userId, username, text, createdAt: serverTimestamp() } }, last: id }, { merge: true });
+  forget(`social:${postId}`);
+}
+
+export async function removeComment(postId: string, id: string) {
+  forget(`social:${postId}`);
+  await updateDoc(socialRef(postId), { [`comments.${id}`]: deleteField(), last: id });
+  forget(`social:${postId}`);
 }
 
 // ================================================================ follows

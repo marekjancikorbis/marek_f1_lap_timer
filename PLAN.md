@@ -18,7 +18,7 @@ installable web app (PWA) and as an Android app built from the same code.
 | **Drive** | Pick a route and a lap to race against (the reference), then drive. Times are taken from GPS crossings of the start, sector and finish gates. |
 | **Drive screen** | **Full HUD**: three big sectors over a line of minisectors, the delta and the running time. **Delta only**: the delta fills the screen and the background shows how the last minisector went. Turning the phone sideways switches to delta only. |
 | **Delta logic** | The delta updates only when you **cross the end of a sector**: your elapsed time at that sector boundary minus the reference lap's elapsed time at the same boundary. |
-| **Social feed (home)** | Your home course, then the **posted laps of everyone you follow**, newest at the top, with **Race this lap** and **Compare** buttons. |
+| **Social feed (home)** | The people you follow, your home course, then the **posted laps of everyone you follow**, newest at the top, with likes, comments and a **Race** button, and the home course's standings among them. |
 | **Following** | Follow and unfollow anyone from their user page. Follower and following counts and lists are on every profile. |
 | **Explore** | A map of every public route, with one search for routes and drivers. Tapping a route opens its page and leaderboard. |
 | **Posting laps** | Laps are private by default. On a public route you can **post** a valid lap, which puts it on the route's leaderboard, in followers' feeds and on your profile. You can remove a post at any time. |
@@ -173,6 +173,7 @@ Raw GPS traces of other users are never needed: comparisons use only the distanc
 - **Query**: built **when it is read**: posts where `userId` is in your follows, 20 at a time (Firestore `in` takes at most 30 ids, so follows are queried in chunks of 30: `feedPage` in `lib/data.ts`).
 - **Freshness**: pull to refresh. While the app is open, a Firestore listener watches for new posts from people you follow and shows a **"new laps"** pill that loads them at the top.
 - **Consistency**: unfollowing someone, deleting, unposting or moderating a post removes it from the feed at once, because the feed is computed on read.
+- **Likes and comments**: one document per post, `social/{postId}` (likes by user, up to 200 comments of 200 characters), read with the feed and deleted with the post. A comment can be deleted by its writer, the lap's driver or an admin. They also show on the lap's page.
 - **Scaling later**: if follow counts grow very large, write each post into followers' feeds at post time instead. Needs a server; not needed now.
 
 ---
@@ -183,8 +184,8 @@ Raw GPS traces of other users are never needed: comparisons use only the distanc
 Admin is a shield icon on your own profile, shown only to admins.
 
 1. **Auth**: email and password, or Google, then choose a username (onboarding). New accounts are **drivers**. The sign-in screen also offers *Add to home screen* and, on Android, *Get the Android app*.
-2. **Feed (home)**: your home course card (route, your PB), then posted laps from people you follow with pull to refresh and a "new laps" pill (4.7). Each lap card shows the author, the **big lap time**, a New PB or jump-start badge, the route's shape painted in big-sector colours, caption and car, and **Race this lap** and **Compare** (only if you've driven the route).
-   **Empty state**: a "Find drivers" button that opens Explore, plus suggested drivers (route leaders) with Follow buttons.
+2. **Feed (home)**: a strip of the people you follow (a dot means laps from the last week you haven't tapped yet, purple a route record; tap one for only their laps), your home course card (map, your best, position, gap to the record, Drive), then posted laps from people you follow with pull to refresh and a "new laps" pill (4.7). Each lap card shows the author, car, caption, Record or Personal best, the **lap time**, the gap to your best, the route's outline, likes, comments and **Race**. The home course's **standings** (top three and you) sit after the second lap.
+   **Empty state**: "Find a route" and "Find drivers" buttons that open Explore.
 3. **Explore**: a full-screen map that stays loaded in the background, so the tab opens instantly. Public routes show as clustered start pins zoomed out and as lines zoomed in. One search finds routes and drivers, with results in a draggable sheet. Tapping a route opens **Route detail**.
 4. **Route detail**: a map header, length, sector count, start type and owner, the big-sector records, and tabs: **Leaderboard** (each driver's best posted lap), **My laps** and **Locals** (drivers who call it their home course). **Set as my home course**, and a pinned "Drive" button.
 5. **Drive tab**: your home course and recent routes, to start a drive in one tap.
@@ -244,7 +245,7 @@ Admin is a shield icon on your own profile, shown only to admins.
 - Live "ghost" delta between sectors, interpolated from the reference trace.
 - In-person racing: a live gap between two cars (`RACING_PLAN.md`).
 - Push notifications (needs a server, or FCM from the Android app).
-- Likes and comments on posts.
+- Notifications for likes and comments on your laps.
 - Blocking users and private profiles where follows need approval.
 - Car profiles (compare times by car class).
 - External 10–25 Hz GNSS receivers over BLE (possible in the Android app).
